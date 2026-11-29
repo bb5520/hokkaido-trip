@@ -1004,8 +1004,8 @@
           <!-- 一般行程專屬欄位 -->
           <template v-else>
             <div v-if="['景點','住宿','美食','購物'].includes(formItinerary.category)">
-              <div class="flex items-center justify-between mb-1 h-5">
-                <label class="block font-bold text-slate-600">營業時間</label>
+              <div class="flex items-center justify-between mb-1">
+                <label class="block font-bold text-slate-600 text-xs leading-none">營業時間</label>
                 <button type="button" @click="hoursEnabled = !hoursEnabled" role="switch" :aria-checked="hoursEnabled"
                   :class="['relative w-8 h-[18px] rounded-full transition-colors flex-shrink-0', hoursEnabled ? 'bg-ice-600' : 'bg-slate-300']">
                   <span :class="['absolute top-[2px] left-[2px] w-[14px] h-[14px] bg-white rounded-full shadow transition-transform', hoursEnabled ? 'translate-x-[14px]' : '']"></span>
