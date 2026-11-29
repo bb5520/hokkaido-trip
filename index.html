@@ -1085,7 +1085,7 @@
           </template>
 
           <!-- 行程照片 -->
-          <div>
+          <div v-if="formItinerary.category !== '航班'">
             <label class="block font-bold text-slate-600 mb-1">照片上傳 (可多選，點擊縮圖可放大)</label>
             <input type="file" multiple @change="e => handleDocUploadMulti(e, formItinerary.images)" accept="image/*" class="w-full text-slate-500 text-xs mb-1.5">
             <div v-if="formItinerary.images && formItinerary.images.length" class="flex flex-wrap gap-2 mt-1">
