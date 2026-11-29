@@ -1004,19 +1004,28 @@
           <!-- 一般行程專屬欄位 -->
           <template v-else>
             <div v-if="['景點','住宿','美食','購物'].includes(formItinerary.category)">
-              <label class="block font-bold text-slate-600 mb-1">營業時間</label>
+              <div class="flex items-center justify-between mb-1">
+                <label class="block font-bold text-slate-600">營業時間</label>
+                <button type="button" @click="hoursEnabled = !hoursEnabled" role="switch" :aria-checked="hoursEnabled"
+                 :class="['relative w-11 h-6 rounded-full transition-colors flex-shrink-0', hoursEnabled ? 'bg-ice-600' : 'bg-slate-300']">
+                  <span :class="['absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform', hoursEnabled ? 'translate-x-5' : '']"></span>
+                </button>
+              </div>
 
               <!-- 每週營業時間表 (批次編輯版) -->
-              <div class="bg-slate-50 border rounded-xl p-2.5 space-y-3">
+              <div v-if="hoursEnabled" class="bg-slate-50 border rounded-xl p-2.5 space-y-3">
 
                 <!-- ① 選擇星期 -->
                 <div>
                   <div class="flex items-center justify-between mb-1.5">
                     <span class="font-bold text-slate-600">① 選擇星期</span>
-                    <div class="flex gap-3 text-[11px] font-bold text-ice-600">
-                      <button type="button" @click="weeklyEditor.days = [0,1,2,3,4,5,6]">全選</button>
-                      <button type="button" @click="weeklyEditor.days = [0,1,2,3,4]">平日</button>
-                      <button type="button" @click="weeklyEditor.days = [5,6]">假日</button>
+                    <div class="flex gap-1.5 text-[11px] font-bold">
+                      <button type="button" @click="toggleDayGroup([0,1,2,3,4,5,6])"
+                        :class="['px-2.5 py-1 rounded-lg border transition', dayGroupActive([0,1,2,3,4,5,6]) ? 'bg-ice-600 text-white border-ice-600' : 'bg-white text-ice-600 border-slate-200']">全選</button>
+                      <button type="button" @click="toggleDayGroup([0,1,2,3,4])"
+                        :class="['px-2.5 py-1 rounded-lg border transition', dayGroupActive([0,1,2,3,4]) ? 'bg-ice-600 text-white border-ice-600' : 'bg-white text-ice-600 border-slate-200']">平日</button>
+                      <button type="button" @click="toggleDayGroup([5,6])"
+                        :class="['px-2.5 py-1 rounded-lg border transition', dayGroupActive([5,6]) ? 'bg-ice-600 text-white border-ice-600' : 'bg-white text-ice-600 border-slate-200']">假日</button>
                     </div>
                   </div>
                   <div class="grid grid-cols-7 gap-1">
@@ -2341,6 +2350,7 @@
       const emptyWeek = () => Array.from({ length: 7 }, () => ({ closed: false, open: '', close: '', split: false, open2: '', close2: '' }));
       const expandedHours = ref({}); // 記錄哪些卡片展開完整一週 (不存檔)
 
+      const hoursEnabled = ref(false);
       // 營業時間批次編輯器
       const weeklyEditor = ref({ days: [], open: '', close: '', split: false, open2: '', close2: '' });
       const resetWeeklyEditor = () => { weeklyEditor.value = { days: [0,1,2,3,4,5,6], open: '', close: '', split: false, open2: '', close2: '' }; };
@@ -2349,6 +2359,16 @@
         const s = weeklyEditor.value.days;
         weeklyEditor.value.days = s.includes(i) ? s.filter(x => x !== i) : [...s, i].sort();
       };
+
+      // 點一次選取該組，若已經全部選取則再點一次取消
+      const toggleDayGroup = (group) => {
+        const cur = weeklyEditor.value.days;
+        const allIn = group.every(d => cur.includes(d));
+        weeklyEditor.value.days = allIn
+          ? cur.filter(d => !group.includes(d))
+          : [...new Set([...cur, ...group])].sort();
+      };
+      const dayGroupActive = (group) => group.every(d => weeklyEditor.value.days.includes(d));
 
       const applyEditor = () => {
         const e = weeklyEditor.value;
@@ -2423,6 +2443,7 @@
         isEditMode.value = false;
         formItinerary.value = initFormItinerary();
         resetWeeklyEditor();
+        hoursEnabled.value = false;
         depAirportOpen.value = false;
         arrAirportOpen.value = false;
         showItineraryModal.value = true;
@@ -2436,6 +2457,7 @@
           weeklyHours: (item.weeklyHours && item.weeklyHours.length === 7) ? item.weeklyHours.map(d => ({ ...d })) : emptyWeek()
         };
         resetWeeklyEditor();
+        hoursEnabled.value = !!item.useWeekly && !!(item.weeklyHours && item.weeklyHours.length === 7);
         depAirportOpen.value = false;
         arrAirportOpen.value = false;
         showItineraryModal.value = true;
@@ -2448,7 +2470,7 @@
         }
         formItinerary.value.flightNo = (formItinerary.value.flightNo || '').trim().toUpperCase();
         // 沒填任何營業時間（或不是會用到營業時間的分類）就不存，卡片上也不會出現空的營業時間
-        const hasHours = ['景點', '住宿', '美食', '購物'].includes(formItinerary.value.category)
+        const hasHours = hoursEnabled.value && ['景點', '住宿', '美食', '購物'].includes(formItinerary.value.category)
           && formItinerary.value.weeklyHours.some(d => d.closed || d.open || d.close || d.open2 || d.close2);
         formItinerary.value.useWeekly = hasHours;
         if (!hasHours) formItinerary.value.weeklyHours = [];
@@ -3625,7 +3647,7 @@
         depAirportOpen, arrAirportOpen,
         filteredDepAirports, filteredArrAirports,
         openDepAirportDropdown, openArrAirportDropdown,focusDepAirport, focusArrAirport, focusDepTerminal, focusArrTerminal, inputDepTerminal, inputArrTerminal,
-        selectDepAirport, selectArrAirport, closeDepAirportDropdown, closeArrAirportDropdown, isFirstFlight, weeklyEditor, toggleEditorDay, applyEditor, setEditorClosed, loadDayToEditor,
+        selectDepAirport, selectArrAirport, closeDepAirportDropdown, closeArrAirportDropdown, isFirstFlight, weeklyEditor, toggleEditorDay, applyEditor, setEditorClosed, loadDayToEditor,hoursEnabled, toggleDayGroup, dayGroupActive,
         todos, todoFilter, todoFilters, filteredTodos, showTodoModal, isEditTodo, formTodo, openAddTodo, editTodo, saveTodo, deleteTodo,
         txView, txEnts, txForm, txDd, txMethods, txPlatforms, txPre, txDdList, txCloseDd, txPick,
         txR, txBest, txRows, txFeeText, txEntRes, txY, txT, txDateText, txFilter, txStoreNames, txShown,txFilterText, txFilterDd, txFilterList, txFilterFocus, txFilterBlur, txPickFilter,
