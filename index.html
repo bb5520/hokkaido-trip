@@ -1097,8 +1097,8 @@
             <div v-if="fileUploading" class="text-[11px] text-ice-600 mt-1"><i class="fa-solid fa-spinner fa-spin mr-1"></i>檔案讀取中，請稍候...</div>
           </div>
 
-          <!-- 通用備註 -->
-          <div>
+          <!-- 通用備註（航班不需要） -->
+          <div v-if="formItinerary.category !== '航班'">
             <label class="block font-bold text-slate-600 mb-1">特色 & 備註</label>
             <textarea v-model="formItinerary.note" class="w-full bg-slate-50 border p-2.5 rounded-xl outline-none" rows="2"></textarea>
           </div>
