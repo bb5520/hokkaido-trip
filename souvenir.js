@@ -87,7 +87,7 @@ function zoom(ids,i,cb){
  mid.appendChild(im);ov.appendChild(tp);ov.appendChild(mid);ov.appendChild(dots);document.body.appendChild(ov);show()}
 
 /* 用系統內建的 PDF 檢視器開啟（支援原生的雙指縮放） */
-function openNative(u){try{var c=u.indexOf(","),mt=(/data:([^;,]+)/.exec(u.slice(0,c))||[])[1]||"application/pdf",if(mt!=="application/pdf"&&mt.indexOf("image/")!==0){toast("不支援的檔案類型");return},bin=atob(u.slice(c+1)),arr=new Uint8Array(bin.length);for(var k=0;k<bin.length;k++)arr[k]=bin.charCodeAt(k);var url=URL.createObjectURL(new Blob([arr],{type:mt}));var w=window.open(url,"_blank");if(!w)toast("無法開啟，請允許彈出視窗");setTimeout(function(){URL.revokeObjectURL(url)},120000)}catch(e){toast("無法開啟此檔案")}}
+function openNative(u){try{var c=u.indexOf(","),mt=(/data:([^;,]+)/.exec(u.slice(0,c))||[])[1]||"application/pdf",bin=atob(u.slice(c+1)),arr=new Uint8Array(bin.length);for(var k=0;k<bin.length;k++)arr[k]=bin.charCodeAt(k);var url=URL.createObjectURL(new Blob([arr],{type:mt}));var w=window.open(url,"_blank");if(!w)toast("無法開啟，請允許彈出視窗");setTimeout(function(){URL.revokeObjectURL(url)},120000)}catch(e){toast("無法開啟此檔案")}}
 /* ===== 附件檢視器：點一下就直接看，圖片與 PDF 可自由切換（資訊分頁的迴紋針使用） ===== */
 function openAttachments(title,docs,start){
  docs=(docs||[]).filter(Boolean);if(!docs.length){toast("沒有附件");return}
