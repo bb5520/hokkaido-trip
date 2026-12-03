@@ -3258,7 +3258,14 @@
       // ---- 備份檔加密工具 (Web Crypto API，瀏覽器原生，不需額外函式庫) ----
       const encoder = new TextEncoder();
       const decoder = new TextDecoder();
-      const bufToBase64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
+      const bufToBase64 = (buf) => {
+        const u = new Uint8Array(buf);
+        let s = '';
+        for (let i = 0; i < u.length; i += 0x8000) {
+          s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+        }
+        return btoa(s);
+      };
       const base64ToBuf = (b64) => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
 
       const deriveKey = async (password, salt) => {
@@ -3309,6 +3316,13 @@
         const plainTextJson = JSON.stringify(backup);
 
        const password = prompt('請設定一組密碼來加密此備份檔（內含護照、機票等敏感資訊）。\n若不想加密，請直接按「取消」。');
+       if (password) {
+          const again = prompt('請再輸入一次密碼確認：');
+          if (again !== password) { 
+            alert('兩次密碼不一致，已取消匯出。'); 
+            return; 
+          }
+        }
 
         let finalDataStr, filenameSuffix;
         if (password) {
@@ -3316,8 +3330,8 @@
             finalDataStr = JSON.stringify(await encryptBackup(plainTextJson, password));
             filenameSuffix = '_encrypted';
           } catch (e) {
-            alert('加密失敗，將改為匯出未加密版本。');
-            finalDataStr = plainTextJson; filenameSuffix = '';
+            alert('加密失敗，已取消匯出。請稍後再試。');
+            return;
           }
         } else {
           const proceed = confirm(
