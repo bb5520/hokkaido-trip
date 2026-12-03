@@ -99,6 +99,9 @@
     @media (pointer: coarse) {
       .itin-card { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
     }
+    /* 行程卡片資訊列的小圖示：固定 16px 方塊，與 text-xs 的行高一致，再微調往下 */
+    .itin-ico { display: inline-flex; align-items: center; justify-content: center; width: 1rem; height: 1rem; flex-shrink: 0; }
+    .itin-ico > i { line-height: 1; position: relative; top: 1px; }
     /* 隱藏滾動條但保持滾動 */
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -245,7 +248,7 @@
                 <!-- 每日不同：收合顯示當天，展開顯示整週 -->
                 <div v-if="item.useWeekly && item.weeklyHours && item.weeklyHours.length === 7">
                   <button type="button" @click.stop="toggleHoursExpand(item.id)" class="flex items-start w-full text-left">
-                    <i class="fa-regular fa-clock w-4 text-ice-600 mt-0.5 flex-shrink-0"></i>
+                    <span class="itin-ico text-ice-600"><i class="fa-regular fa-clock"></i></span>
                     <span class="min-w-0 flex-1">
                       營業時間：<span class="text-slate-500">{{ weekDayFull[weekIdxOfSelectedDay] }}</span>
                       <span :class="['font-bold ml-1', todayHoursText(item) === '公休' ? 'text-red-500' : 'text-slate-700']">{{ todayHoursText(item) }}</span>
@@ -263,8 +266,8 @@
                   </div>
                 </div>
                 <!-- 舊資料：維持原本單一文字 -->
-                <div v-else-if="item.openHours" class="flex items-center"><i class="fa-regular fa-clock w-4 text-ice-600"></i>營業時間：{{ item.openHours }}</div>
-                <div v-if="item.ticket && item.category === '景點'" class="flex items-center"><i class="fa-solid fa-ticket w-4 text-amber-500"></i>門票：{{ item.ticket }}</div>
+                <div v-else-if="item.openHours" class="flex items-start"><span class="itin-ico text-ice-600"><i class="fa-regular fa-clock"></i></span>營業時間：{{ item.openHours }}</div>
+                <div v-if="item.ticket && item.category === '景點'" class="flex items-start"><span class="itin-ico text-amber-500"><i class="fa-solid fa-ticket"></i></span>門票：{{ item.ticket }}</div>
                 <div v-if="item.note" class="flex items-start gap-2.5 bg-amber-50 border border-amber-200/70 rounded-xl px-3 py-2.5 mt-2.5 text-[13px] leading-relaxed text-slate-700 whitespace-pre-line break-words"><i class="fa-regular fa-lightbulb text-amber-500 text-base mt-0.5 flex-shrink-0"></i><span class="min-w-0">{{ item.note }}</span></div>
               </div>
 
