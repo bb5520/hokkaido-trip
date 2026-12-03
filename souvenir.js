@@ -54,7 +54,7 @@ function store(d){var id="souv_"+Date.now()+"_"+Math.random().toString(36).slice
 function btn(label,cls,fn){return function(close){var b=h("button","flex-1 font-bold py-2.5 rounded-xl text-sm "+cls,label);on(b,"click",function(){close();if(fn)fn()});return b}}
 function dlg(msg,btns){var ov=h("div","fixed inset-0 z-[98] bg-black/45 flex items-center justify-center p-5"),bx=h("div","bg-white rounded-2xl p-5 w-full max-w-xs shadow-2xl"),row=h("div","flex gap-2 mt-4");bx.appendChild(h("div","text-center font-bold text-slate-800 text-sm whitespace-pre-line break-all",msg));btns.forEach(function(b){row.appendChild(b(function(){ov.remove()}))});bx.appendChild(row);ov.appendChild(bx);document.body.appendChild(ov)}
 function ask(msg,fn,label){dlg(msg,[btn("取消","bg-slate-100 text-slate-600"),btn(label||"刪除","bg-red-600 text-white",fn)])}
-function askLink(u){dlg("即將開啟外部連結：\n"+host(u)+"\n要前往嗎？",[btn("取消","bg-slate-100 text-slate-600"),function(close){var a=h("a","flex-1 text-center font-bold py-2.5 rounded-xl text-sm bg-ice-600 text-white","前往");a.href=u;a.target="_blank";a.rel="noopener noreferrer";on(a,"click",function(){setTimeout(close,50)});return a}])}
+function askLink(u){u=nurl(u);if(!u){toast("連結格式不正確，已阻擋");return}dlg("即將開啟外部連結：\n"+host(u)+"\n要前往嗎？",[btn("取消","bg-slate-100 text-slate-600"),function(close){var a=h("a","flex-1 text-center font-bold py-2.5 rounded-xl text-sm bg-ice-600 text-white","前往");a.href=u;a.target="_blank";a.rel="noopener noreferrer";on(a,"click",function(){setTimeout(close,50)});return a}])}
 function zoom(ids,i,cb){
  var ov=h("div","fixed inset-0 bg-black/85 z-[65] flex flex-col"),tp=h("div","flex justify-between items-center p-4 text-white flex-shrink-0"),ct=h("span","text-sm font-medium"),x=h("button","text-white"),mid=h("div","flex-1 relative overflow-hidden flex items-center justify-center px-2"),im=h("img","max-w-full max-h-full object-contain select-none"),dots=h("div","flex justify-center gap-1.5 p-4 flex-shrink-0"),
  z=1,px=0,py=0,pd=0,pz=1,ds=null,lt=0,sx=0,multi=false;
@@ -158,7 +158,7 @@ function tile(label,icon,get,set,ui){
  b.type="button";x.type="button";f.type="file";f.accept="image/*";f.hidden=true;x.appendChild(h("i","fa-solid fa-xmark"));
  function paint(){var id=get();x.style.display=id?"flex":"none";b.style.backgroundImage="";b.textContent="";b.classList.toggle("border-dashed",!id);b.classList.toggle("border-solid",!!id);
   if(!id){b.appendChild(h("i","fa-solid "+icon+" text-2xl"));b.appendChild(h("span",null,label));return}
-  blob(id).then(function(d){if(d&&get()===id)b.style.backgroundImage="url("+d+")"})}
+  blob(id).then(function(d){if(d&&get()===id&&/^data:image\//.test(d))b.style.backgroundImage='url("'+d+'")'})}
  on(b,"click",function(){f.click()});on(x,"click",function(){set("");paint()});
  on(f,"change",function(){var file=f.files[0];f.value="";if(!file)return;ui.n++;ui.upd();shrink(file).then(store).then(function(id){set(id);paint()}).catch(function(){toast("無法讀取圖片")}).then(function(){ui.n--;ui.upd()})});
  w.appendChild(b);w.appendChild(x);w.appendChild(f);paint();w.paint=paint;return w}
