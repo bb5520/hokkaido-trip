@@ -221,12 +221,11 @@ function startRealtime(){
 }
 function stopRealtime(){if(rt&&sb){try{sb.removeChannel(rt)}catch(e){}}rt=null}
 setInterval(function(){if(!document.hidden&&authed)syncNow()},60000);
-var f=document.querySelector('iframe[src="souvenir.html"]');if(!f)return;if(e.data.souvFs){if(f.dataset.o==null)f.dataset.o=f.style.cssText;f.style.cssText="position:fixed;inset:0;width:100%;height:100dvh;z-index:60;border:0;background:transparent"}else if(f.dataset.o!=null){f.style.cssText=f.dataset.o;delete f.dataset.o}});
+window.addEventListener("message",function(e){if(e.origin!==location.origin||!e.data||typeof e.data.souvFs!=="boolean")return;var f=document.querySelector('iframe[src="souvenir.html"]');if(!f)return;if(e.data.souvFs){if(f.dataset.o==null)f.dataset.o=f.style.cssText;f.style.cssText="position:fixed;inset:0;width:100%;height:100dvh;z-index:60;border:0;background:transparent"}else if(f.dataset.o!=null){f.style.cssText=f.dataset.o;delete f.dataset.o}});
 if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
 if(!sb){readyRes();chip.style.display="block";setSt("同步元件未載入，請重新整理",true)}else{
  if(outFlag){sb.auth.signOut({scope:"local"}).catch(function(){});readyRes();lockOn();return}
  sb.auth.onAuthStateChange(function(ev){if(ev==="SIGNED_OUT"){stopRealtime();authed=false;chip.style.display="none";lockOn()}});
  sb.auth.getSession().then(function(r){if(r.data&&r.data.session)onAuthed();else{readyRes();lockOn()}}).catch(function(){readyRes()})}
 })();
-
 
