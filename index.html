@@ -5,10 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>北海道冰雪之旅 - Trip App</title>
 
-  <script src="assets/js/supabase.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
   <script src="sync.js"></script>
   <script src="souvenir.js"></script>
-  <script>if (top !== self) top.location = self.location;</script>
   <!-- Tailwind CSS -->
   <script src="assets/js/tailwind-play.js"></script>
   <!-- Vue 3 -->
@@ -20,7 +19,7 @@
 
   <meta http-equiv="Content-Security-Policy" content="
     default-src 'self';
-    script-src 'self' 'unsafe-inline' 'unsafe-eval';
+    script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net;
     style-src 'self' 'unsafe-inline';
     img-src 'self' data: https://images.unsplash.com;
     font-src 'self';
@@ -74,7 +73,6 @@
 
   <style>
     /* 所有按鈕按下時的縮小效果（與「登出」按鈕一致） */
-    .ico-fix { transform: translateY(2px); }
     button { transition: transform .12s ease; }
     button:not(:disabled):active { transform: scale(0.95); }
     /* 機票卡片 v2 */
@@ -104,7 +102,6 @@
     /* 隱藏滾動條但保持滾動 */
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    /* 資訊列：icon 固定盒子，與文字垂直置中 */
     body { background-color: #eef4f8; }
     /* Vue 尚未接管畫面前，先隱藏整個 App，避免出現未渲染的 {{ }} 模板閃爍畫面 */
     [v-cloak] { display: none !important; }
@@ -248,12 +245,12 @@
                 <!-- 每日不同：收合顯示當天，展開顯示整週 -->
                 <div v-if="item.useWeekly && item.weeklyHours && item.weeklyHours.length === 7">
                   <button type="button" @click.stop="toggleHoursExpand(item.id)" class="flex items-start w-full text-left">
-                    <span class="ico-fix w-4 h-4 mr-1 flex items-center justify-center flex-shrink-0"><i class="fa-regular fa-clock text-ice-600"></i></span>
-                      營業時間：
-                      <span class="text-slate-500">{{ weekDayFull[weekIdxOfSelectedDay] }}</span>
+                    <i class="fa-regular fa-clock w-4 text-ice-600 mt-0.5 flex-shrink-0"></i>
+                    <span class="min-w-0 flex-1">
+                      營業時間：<span class="text-slate-500">{{ weekDayFull[weekIdxOfSelectedDay] }}</span>
                       <span :class="['font-bold ml-1', todayHoursText(item) === '公休' ? 'text-red-500' : 'text-slate-700']">{{ todayHoursText(item) }}</span>
                     </span>
-                    <span class="h-4 ml-2 flex items-center flex-shrink-0"><i :class="['fa-solid fa-chevron-down text-[10px] text-slate-400 transition-transform', expandedHours[item.id] ? 'rotate-180' : '']"></i></span>
+                    <i :class="['fa-solid fa-chevron-down ml-2 mt-1 flex-shrink-0 text-[10px] text-slate-400 transition-transform', expandedHours[item.id] ? 'rotate-180' : '']"></i>
                   </button>
 
                   <div v-if="expandedHours[item.id]" class="mt-1.5 ml-4 bg-slate-50 border border-slate-100 rounded-lg p-1 space-y-0.5">
@@ -266,8 +263,8 @@
                   </div>
                 </div>
                 <!-- 舊資料：維持原本單一文字 -->
-                <div v-else-if="item.openHours" class="flex items-start"><span class="ico-fix w-4 h-4 mr-1 flex items-center justify-center flex-shrink-0"><i class="fa-regular fa-clock text-ice-600"></i></span><span class="min-w-0 flex-1 leading-4">營業時間：{{ item.openHours }}</span></div>
-                <span class="ico-fix w-4 h-4 mr-1 flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-ticket text-amber-500"></i></span><span class="min-w-0 flex-1 leading-4">門票：{{ item.ticket }}</span></div>
+                <div v-else-if="item.openHours" class="flex items-center"><i class="fa-regular fa-clock w-4 text-ice-600"></i>營業時間：{{ item.openHours }}</div>
+                <div v-if="item.ticket && item.category === '景點'" class="flex items-center"><i class="fa-solid fa-ticket w-4 text-amber-500"></i>門票：{{ item.ticket }}</div>
                 <div v-if="item.note" class="flex items-start gap-2.5 bg-amber-50 border border-amber-200/70 rounded-xl px-3 py-2.5 mt-2.5 text-[13px] leading-relaxed text-slate-700 whitespace-pre-line break-words"><i class="fa-regular fa-lightbulb text-amber-500 text-base mt-0.5 flex-shrink-0"></i><span class="min-w-0">{{ item.note }}</span></div>
               </div>
 
@@ -2218,7 +2215,7 @@
       const openMap = (locationName) => {
         if (!locationName) return;
         const url = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(locationName)}`;
-        window.open(url, '_blank', 'noopener');
+        window.open(url, '_blank');
       };
 
       // ===== 行程卡片：長按拖移排序 =====
@@ -3261,14 +3258,7 @@
       // ---- 備份檔加密工具 (Web Crypto API，瀏覽器原生，不需額外函式庫) ----
       const encoder = new TextEncoder();
       const decoder = new TextDecoder();
-      const bufToBase64 = (buf) => {
-        const u = new Uint8Array(buf);
-        let s = '';
-        for (let i = 0; i < u.length; i += 0x8000) {
-          s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
-        }
-        return btoa(s);
-      };
+      const bufToBase64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
       const base64ToBuf = (b64) => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
 
       const deriveKey = async (password, salt) => {
@@ -3319,13 +3309,6 @@
         const plainTextJson = JSON.stringify(backup);
 
        const password = prompt('請設定一組密碼來加密此備份檔（內含護照、機票等敏感資訊）。\n若不想加密，請直接按「取消」。');
-       if (password) {
-          const again = prompt('請再輸入一次密碼確認：');
-          if (again !== password) { 
-            alert('兩次密碼不一致，已取消匯出。'); 
-            return; 
-          }
-        }
 
         let finalDataStr, filenameSuffix;
         if (password) {
@@ -3333,8 +3316,8 @@
             finalDataStr = JSON.stringify(await encryptBackup(plainTextJson, password));
             filenameSuffix = '_encrypted';
           } catch (e) {
-            alert('加密失敗，已取消匯出。請稍後再試。');
-            return;
+            alert('加密失敗，將改為匯出未加密版本。');
+            finalDataStr = plainTextJson; filenameSuffix = '';
           }
         } else {
           const proceed = confirm(
