@@ -1094,17 +1094,11 @@
               <div class="grid grid-cols-2 gap-2">
                 <div>
                   <div class="text-[11px] text-slate-500 mb-1">大人</div>
-                  <div class="relative">
-                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold pointer-events-none">¥</span>
-                    <input :value="formItinerary.ticketAdult" @input="e => { formItinerary.ticketAdult = e.target.value.replace(/\D/g, ''); e.target.value = formItinerary.ticketAdult }" type="text" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="0" class="w-full bg-slate-50 border p-2.5 pl-7 rounded-xl outline-none focus:border-ice-500">
-                  </div>
+                  <input :value="ticketInputText(formItinerary.ticketAdult)" @input="onTicketInput($event, 'ticketAdult')" type="text" inputmode="numeric" autocomplete="off" placeholder="¥ 0" class="w-full bg-slate-50 border p-2.5 rounded-xl outline-none focus:border-ice-500">
                 </div>
                 <div>
                   <div class="text-[11px] text-slate-500 mb-1">小孩</div>
-                  <div class="relative">
-                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold pointer-events-none">¥</span>
-                    <input :value="formItinerary.ticketChild" @input="e => { formItinerary.ticketChild = e.target.value.replace(/\D/g, ''); e.target.value = formItinerary.ticketChild }" type="text" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="0" class="w-full bg-slate-50 border p-2.5 pl-7 rounded-xl outline-none focus:border-ice-500">
-                  </div>
+                  <input :value="ticketInputText(formItinerary.ticketChild)" @input="onTicketInput($event, 'ticketChild')" type="text" inputmode="numeric" autocomplete="off" placeholder="¥ 0" class="w-full bg-slate-50 border p-2.5 rounded-xl outline-none focus:border-ice-500">
                 </div>
               </div>
               <div v-if="formItinerary.ticket" class="text-[11px] text-amber-600 mt-1">舊資料：{{ formItinerary.ticket }}（填寫上方欄位後會取代）</div>
@@ -2610,6 +2604,15 @@
       };
 
       const ticketYen = (n) => n ? '¥' + Number(n).toLocaleString() : '';
+      // 輸入框內顯示「¥ 1,000」，資料只存純數字
+      const ticketInputText = (n) => n ? '¥ ' + Number(n).toLocaleString('en-US') : '';
+      const onTicketInput = (e, field) => {
+        if (e.isComposing) return;
+        const v = e.target.value.replace(/\D/g, '').slice(0, 7);
+        formItinerary.value[field] = v;
+        const out = ticketInputText(v);
+        nextTick(() => { if (e.target.value !== out) e.target.value = out; });
+      };
       const payMethodIcon = (method) => {
         const map = { '現金': 'fa-solid fa-coins text-slate-500', '信用卡': 'fa-solid fa-credit-card text-slate-500' };
         return map[method] || '';
@@ -3658,7 +3661,7 @@
 
       return {
         currentTab, tabs, dateList, selectedDateIndex, categories, selectedCategory,
-        filteredItinerary, openMap, draggingId, onItinPointerDown, weekDayLabels, expandedHours, setUseWeekly, copyWeeklyHours, weekIdxOfSelectedDay, formatDayHours, todayHoursText, toggleHoursExpand, weekDayFull, ticketYen, jpyRate, priceDisplay, payMethodIcon, shoppingList, showShoppingModal, formShopping,
+        filteredItinerary, openMap, draggingId, onItinPointerDown, weekDayLabels, expandedHours, setUseWeekly, copyWeeklyHours, weekIdxOfSelectedDay, formatDayHours, todayHoursText, toggleHoursExpand, weekDayFull, ticketYen, ticketInputText, onTicketInput, jpyRate, priceDisplay, payMethodIcon, shoppingList, showShoppingModal, formShopping,
         isEditShoppingMode, openAddShoppingModal, editShoppingItem, saveShoppingItem, confirmDeleteShoppingItem,
         setShoppingCardRef, draggingShopping, onGripPointerDown,
         expenses, showExpenseModal, formExpense, isEditExpenseMode, selectedExpenseCategory,
