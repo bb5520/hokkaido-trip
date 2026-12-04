@@ -271,7 +271,15 @@
                 </div>
                 <!-- 舊資料：維持原本單一文字 -->
                 <div v-else-if="item.openHours" class="flex items-start"><span class="itin-ico text-ice-600"><i class="fa-regular fa-clock"></i></span>營業時間：{{ item.openHours }}</div>
-                <div v-if="item.ticket && item.category === '景點'" class="flex items-start"><span class="itin-ico text-amber-500"><i class="fa-solid fa-ticket"></i></span>門票：{{ item.ticket }}</div>
+                <div v-if="item.category === '景點' && (item.ticketAdult || item.ticketChild)" class="flex items-start">
+                  <span class="itin-ico text-amber-500"><i class="fa-solid fa-ticket"></i></span>
+                  <span>門票：</span>
+                  <span class="flex flex-wrap gap-x-3 min-w-0">
+                    <span v-if="item.ticketAdult" class="whitespace-nowrap">大人 <b class="text-slate-700">{{ ticketYen(item.ticketAdult) }}</b></span>
+                    <span v-if="item.ticketChild" class="whitespace-nowrap">小孩 <b class="text-slate-700">{{ ticketYen(item.ticketChild) }}</b></span>
+                  </span>
+                </div>
+                <div v-else-if="item.ticket && item.category === '景點'" class="flex items-start"><span class="itin-ico text-amber-500"><i class="fa-solid fa-ticket"></i></span>門票：{{ item.ticket }}</div>
                 <div v-if="item.note" class="flex items-start gap-2.5 bg-amber-50 border border-amber-200/70 rounded-xl px-3 py-2.5 mt-2.5 text-[13px] leading-relaxed text-slate-700 whitespace-pre-line break-words"><i class="fa-regular fa-lightbulb text-amber-500 text-base mt-0.5 flex-shrink-0"></i><span class="min-w-0">{{ item.note }}</span></div>
               </div>
 
@@ -1083,7 +1091,23 @@
             </div>
             <div v-if="formItinerary.category === '景點'">
               <label class="block font-bold text-slate-600 mb-1">門票金額</label>
-              <input v-model="formItinerary.ticket" type="text" placeholder="例如：大人 1000日圓" class="w-full bg-slate-50 border p-2.5 rounded-xl outline-none">
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <div class="text-[11px] text-slate-500 mb-1">大人</div>
+                  <div class="relative">
+                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold pointer-events-none">¥</span>
+                    <input :value="formItinerary.ticketAdult" @input="e => { formItinerary.ticketAdult = e.target.value.replace(/\D/g, ''); e.target.value = formItinerary.ticketAdult }" type="text" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="0" class="w-full bg-slate-50 border p-2.5 pl-7 rounded-xl outline-none focus:border-ice-500">
+                  </div>
+                </div>
+                <div>
+                  <div class="text-[11px] text-slate-500 mb-1">小孩</div>
+                  <div class="relative">
+                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold pointer-events-none">¥</span>
+                    <input :value="formItinerary.ticketChild" @input="e => { formItinerary.ticketChild = e.target.value.replace(/\D/g, ''); e.target.value = formItinerary.ticketChild }" type="text" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="0" class="w-full bg-slate-50 border p-2.5 pl-7 rounded-xl outline-none focus:border-ice-500">
+                  </div>
+                </div>
+              </div>
+              <div v-if="formItinerary.ticket" class="text-[11px] text-amber-600 mt-1">舊資料：{{ formItinerary.ticket }}（填寫上方欄位後會取代）</div>
             </div>
             <div>
               <label class="block font-bold text-slate-600 mb-1">導航搜尋名稱</label>
@@ -2443,7 +2467,7 @@
 
       const showItineraryModal = ref(false);
       const isEditMode = ref(false);
-      const initFormItinerary = () => ({ id: null, name: '', category: '', openHours: '', useWeekly: true, weeklyHours: emptyWeek(), ticket: '', note: '', location: '', flightNo: '', depTerminal: '', arrTerminal: '', depAirport: '', depTime: '', arrAirport: '', arrTime: '', flightDuration: '', images: [] });
+      const initFormItinerary = () => ({ id: null, name: '', category: '', openHours: '', useWeekly: true, weeklyHours: emptyWeek(), ticket: '', ticketAdult: '', ticketChild: '', note: '', location: '', flightNo: '', depTerminal: '', arrTerminal: '', depAirport: '', depTime: '', arrAirport: '', arrTime: '', flightDuration: '', images: [] });
       const formItinerary = ref(initFormItinerary());
 
       const openAddModal = () => {
@@ -2476,6 +2500,10 @@
           return alert('請填寫「航班編號」後再儲存');
         }
         formItinerary.value.flightNo = (formItinerary.value.flightNo || '').trim().toUpperCase();
+        const tk = formItinerary.value;
+        tk.ticketAdult = String(tk.ticketAdult || '').replace(/\D/g, '');
+        tk.ticketChild = String(tk.ticketChild || '').replace(/\D/g, '');
+        if (tk.ticketAdult || tk.ticketChild) tk.ticket = ''; // 填了新欄位就取代舊的文字門票
         // 沒填任何營業時間（或不是會用到營業時間的分類）就不存，卡片上也不會出現空的營業時間
         const hasHours = hoursEnabled.value && ['景點', '住宿', '美食', '購物'].includes(formItinerary.value.category)
           && formItinerary.value.weeklyHours.some(d => d.closed || d.open || d.close || d.open2 || d.close2);
@@ -2581,6 +2609,7 @@
         return `NT$ ${num.toLocaleString()}`;
       };
 
+      const ticketYen = (n) => n ? '¥' + Number(n).toLocaleString() : '';
       const payMethodIcon = (method) => {
         const map = { '現金': 'fa-solid fa-coins text-slate-500', '信用卡': 'fa-solid fa-credit-card text-slate-500' };
         return map[method] || '';
@@ -3629,7 +3658,7 @@
 
       return {
         currentTab, tabs, dateList, selectedDateIndex, categories, selectedCategory,
-        filteredItinerary, openMap, draggingId, onItinPointerDown, weekDayLabels, expandedHours, setUseWeekly, copyWeeklyHours, weekIdxOfSelectedDay, formatDayHours, todayHoursText, toggleHoursExpand, weekDayFull, jpyRate, priceDisplay, payMethodIcon, shoppingList, showShoppingModal, formShopping,
+        filteredItinerary, openMap, draggingId, onItinPointerDown, weekDayLabels, expandedHours, setUseWeekly, copyWeeklyHours, weekIdxOfSelectedDay, formatDayHours, todayHoursText, toggleHoursExpand, weekDayFull, ticketYen, jpyRate, priceDisplay, payMethodIcon, shoppingList, showShoppingModal, formShopping,
         isEditShoppingMode, openAddShoppingModal, editShoppingItem, saveShoppingItem, confirmDeleteShoppingItem,
         setShoppingCardRef, draggingShopping, onGripPointerDown,
         expenses, showExpenseModal, formExpense, isEditExpenseMode, selectedExpenseCategory,
