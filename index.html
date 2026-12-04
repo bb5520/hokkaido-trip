@@ -710,18 +710,20 @@
 
         <!-- 總花費統計卡片 (換算為日幣 JPY；含手動紀錄 + 資訊分頁自動帶入的金額；依「花費類別」篩選結果計算) -->
         <div class="bg-gradient-to-r from-slate-800 to-slate-900 text-white p-4 rounded-2xl shadow-md">
-          <div class="text-xs text-slate-400">{{ selectedExpenseCategory === '全部' ? '總花費統計' : selectedExpenseCategory + ' 花費統計' }} (換算為日幣 JPY)</div>
+          <div class="text-xs text-slate-400">{{ selectedExpenseCats.length ? expenseFilterLabel + ' 花費統計' : '總花費統計' }} (換算為日幣 JPY)</div>
           <div class="text-3xl font-bold mt-1 text-amber-300">¥ {{ totalExpensesJPY.toLocaleString() }}</div>
           <div class="text-xs text-slate-400 mt-1">約合 NT$ {{ Math.round(totalExpensesJPY * jpyRate).toLocaleString() }}</div>
         </div>
 
-        <!-- 花費類別篩選 -->
-        <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl shadow-sm border border-slate-100">
-          <span class="text-xs font-bold text-slate-500"><i class="fa-solid fa-filter mr-1"></i>花費類別</span>
-          <select v-model="selectedExpenseCategory" class="text-xs bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 outline-none text-slate-700 font-medium">
-            <option value="全部">全部類別</option>
-            <option v-for="cat in ['交通','飲食','住宿','門票','購物','其他']" :key="cat" :value="cat">{{ cat }}</option>
-          </select>
+        <!-- 花費類別篩選（可多選） -->
+        <div class="bg-white px-3 py-2.5 rounded-xl shadow-sm border border-slate-100">
+          <div class="text-xs font-bold text-slate-500 mb-2"><i class="fa-solid fa-filter mr-1"></i>花費類別（可多選）</div>
+          <div class="flex flex-wrap gap-1.5">
+            <button @click="selectedExpenseCats = []"
+              :class="['px-3 py-1.5 rounded-xl text-xs', selectedExpenseCats.length === 0 ? 'bg-ice-600 text-white font-bold shadow-sm' : 'bg-slate-50 text-slate-600 border border-slate-200 font-medium']">全部</button>
+            <button v-for="cat in expenseCategories" :key="cat" @click="toggleExpenseCat(cat)"
+              :class="['px-3 py-1.5 rounded-xl text-xs', selectedExpenseCats.includes(cat) ? 'bg-ice-600 text-white font-bold shadow-sm' : 'bg-slate-50 text-slate-600 border border-slate-200 font-medium']">{{ cat }}</button>
+          </div>
         </div>
 
         <!-- 花費列表 (手動紀錄可編輯/刪除；來自「資訊」分頁的金額自動帶入，僅可在資訊分頁編輯) -->
@@ -749,7 +751,7 @@
               </div>
             </div>
           </div>
-          <div v-if="filteredExpenses.length === 0" class="text-slate-400 text-center py-6 text-sm">{{ selectedExpenseCategory === '全部' ? '尚未新增花費紀錄' : '此類別尚無花費紀錄' }}</div>
+          <div v-if="filteredExpenses.length === 0" class="text-slate-400 text-center py-6 text-sm">{{ selectedExpenseCats.length ? '此類別尚無花費紀錄' : '尚未新增花費紀錄' }}</div>
         </div>
 
         <!-- 新增花費浮動按鈕 -->
@@ -3133,7 +3135,13 @@
       const isEditExpenseMode = ref(false);
       const initFormExpense = () => ({ id: null, category: '', name: '', amount: null, currency: 'JPY', payMethod: '', date: '' });
       const formExpense = ref(initFormExpense());
-      const selectedExpenseCategory = ref('全部');
+      const expenseCategories = ['交通', '飲食', '住宿', '門票', '購物', '其他'];
+      const selectedExpenseCats = ref([]); // 空陣列 = 全部
+      const toggleExpenseCat = (cat) => {
+        const s = selectedExpenseCats.value;
+        selectedExpenseCats.value = s.includes(cat) ? s.filter(c => c !== cat) : [...s, cat];
+      };
+      const expenseFilterLabel = computed(() => selectedExpenseCats.value.join('、'));
 
       const toJPY = (amount, currency) => {
         const num = Number(amount) || 0;
@@ -3254,8 +3262,8 @@
 
       // 依照選定的花費類別篩選出的花費清單 (統計卡片仍顯示全部花費總額，不受篩選影響)
       const filteredExpenses = computed(() => {
-        if (selectedExpenseCategory.value === '全部') return allExpenses.value;
-        return allExpenses.value.filter(e => e.category === selectedExpenseCategory.value);
+        if (!selectedExpenseCats.value.length) return allExpenses.value;
+        return allExpenses.value.filter(e => selectedExpenseCats.value.includes(e.category));
       });
 
       const totalExpensesJPY = computed(() => filteredExpenses.value.reduce((sum, e) => sum + toJPY(e.amount, e.currency), 0));
@@ -3664,7 +3672,7 @@
         filteredItinerary, openMap, draggingId, onItinPointerDown, weekDayLabels, expandedHours, setUseWeekly, copyWeeklyHours, weekIdxOfSelectedDay, formatDayHours, todayHoursText, toggleHoursExpand, weekDayFull, ticketYen, ticketInputText, onTicketInput, jpyRate, priceDisplay, payMethodIcon, shoppingList, showShoppingModal, formShopping,
         isEditShoppingMode, openAddShoppingModal, editShoppingItem, saveShoppingItem, confirmDeleteShoppingItem,
         setShoppingCardRef, draggingShopping, onGripPointerDown,
-        expenses, showExpenseModal, formExpense, isEditExpenseMode, selectedExpenseCategory,
+        expenses, showExpenseModal, formExpense, isEditExpenseMode, selectedExpenseCats, expenseCategories, toggleExpenseCat, expenseFilterLabel,
         allExpenses, autoExpenses, filteredExpenses, totalExpensesJPY, openAddExpenseModal, editExpense, saveExpense, confirmDeleteExpense,
         getExpenseIcon, showItineraryModal, isEditMode,
         formItinerary, openAddModal, editItinerary, saveItinerary, confirmDeleteItinerary, getCategoryBadgeClass,
