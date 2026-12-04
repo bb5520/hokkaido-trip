@@ -715,14 +715,26 @@
           <div class="text-xs text-slate-400 mt-1">約合 NT$ {{ Math.round(totalExpensesJPY * jpyRate).toLocaleString() }}</div>
         </div>
 
-        <!-- 花費類別篩選（可多選） -->
-        <div class="bg-white px-3 py-2.5 rounded-xl shadow-sm border border-slate-100">
-          <div class="text-xs font-bold text-slate-500 mb-2"><i class="fa-solid fa-filter mr-1"></i>花費類別（可多選）</div>
-          <div class="flex flex-wrap gap-1.5">
-            <button @click="selectedExpenseCats = []"
-              :class="['px-3 py-1.5 rounded-xl text-xs', selectedExpenseCats.length === 0 ? 'bg-ice-600 text-white font-bold shadow-sm' : 'bg-slate-50 text-slate-600 border border-slate-200 font-medium']">全部</button>
-            <button v-for="cat in expenseCategories" :key="cat" @click="toggleExpenseCat(cat)"
-              :class="['px-3 py-1.5 rounded-xl text-xs', selectedExpenseCats.includes(cat) ? 'bg-ice-600 text-white font-bold shadow-sm' : 'bg-slate-50 text-slate-600 border border-slate-200 font-medium']">{{ cat }}</button>
+        <!-- 花費類別篩選（下拉，可多選） -->
+        <div class="relative">
+          <div v-if="expenseDdOpen" class="fixed inset-0 z-20" @click="expenseDdOpen = false"></div>
+          <div class="relative z-30 flex items-center justify-between bg-white px-3 py-2 rounded-xl shadow-sm border border-slate-100">
+            <span class="text-xs font-bold text-slate-500"><i class="fa-solid fa-filter mr-1"></i>花費類別</span>
+            <button type="button" @click="expenseDdOpen = !expenseDdOpen"
+              class="text-xs bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-slate-700 font-medium flex items-center gap-1.5 max-w-[60%]">
+              <span class="truncate">{{ expenseDdText }}</span>
+              <i :class="['fa-solid fa-chevron-down text-[10px] text-slate-400 transition-transform flex-shrink-0', expenseDdOpen ? 'rotate-180' : '']"></i>
+            </button>
+          </div>
+          <div v-if="expenseDdOpen" class="absolute right-0 top-full mt-1 w-48 bg-white border border-slate-200 rounded-xl shadow-lg z-30 p-1">
+            <div @click="selectedExpenseCats = []"
+              :class="['flex items-center gap-2 px-2.5 py-2 rounded-lg text-sm cursor-pointer hover:bg-ice-50', selectedExpenseCats.length === 0 ? 'bg-ice-100 text-ice-700 font-bold' : 'text-slate-800']">
+              <span :class="['w-4 h-4 rounded border flex items-center justify-center flex-shrink-0', selectedExpenseCats.length === 0 ? 'bg-ice-600 border-ice-600 text-white' : 'border-slate-300']"><i v-if="selectedExpenseCats.length === 0" class="fa-solid fa-check text-[9px]"></i></span>全部類別
+            </div>
+            <div v-for="cat in expenseCategories" :key="cat" @click="toggleExpenseCat(cat)"
+              :class="['flex items-center gap-2 px-2.5 py-2 rounded-lg text-sm cursor-pointer hover:bg-ice-50', selectedExpenseCats.includes(cat) ? 'bg-ice-100 text-ice-700 font-bold' : 'text-slate-800']">
+              <span :class="['w-4 h-4 rounded border flex items-center justify-center flex-shrink-0', selectedExpenseCats.includes(cat) ? 'bg-ice-600 border-ice-600 text-white' : 'border-slate-300']"><i v-if="selectedExpenseCats.includes(cat)" class="fa-solid fa-check text-[9px]"></i></span>{{ cat }}
+            </div>
           </div>
         </div>
 
@@ -3142,7 +3154,12 @@
         selectedExpenseCats.value = s.includes(cat) ? s.filter(c => c !== cat) : [...s, cat];
       };
       const expenseFilterLabel = computed(() => selectedExpenseCats.value.join('、'));
-
+      const expenseDdOpen = ref(false);
+      const expenseDdText = computed(() => {
+        const n = selectedExpenseCats.value.length;
+        if (!n) return '全部類別';
+        return n <= 2 ? expenseFilterLabel.value : '已選 ' + n + ' 類';
+      });
       const toJPY = (amount, currency) => {
         const num = Number(amount) || 0;
         return currency === 'TWD' ? Math.round(num / jpyRate.value) : num;
@@ -3672,7 +3689,7 @@
         filteredItinerary, openMap, draggingId, onItinPointerDown, weekDayLabels, expandedHours, setUseWeekly, copyWeeklyHours, weekIdxOfSelectedDay, formatDayHours, todayHoursText, toggleHoursExpand, weekDayFull, ticketYen, ticketInputText, onTicketInput, jpyRate, priceDisplay, payMethodIcon, shoppingList, showShoppingModal, formShopping,
         isEditShoppingMode, openAddShoppingModal, editShoppingItem, saveShoppingItem, confirmDeleteShoppingItem,
         setShoppingCardRef, draggingShopping, onGripPointerDown,
-        expenses, showExpenseModal, formExpense, isEditExpenseMode, selectedExpenseCats, expenseCategories, toggleExpenseCat, expenseFilterLabel,
+        expenses, showExpenseModal, formExpense, isEditExpenseMode, selectedExpenseCats, expenseCategories, toggleExpenseCat, expenseFilterLabel, expenseDdOpen, expenseDdText,
         allExpenses, autoExpenses, filteredExpenses, totalExpensesJPY, openAddExpenseModal, editExpense, saveExpense, confirmDeleteExpense,
         getExpenseIcon, showItineraryModal, isEditMode,
         formItinerary, openAddModal, editItinerary, saveItinerary, confirmDeleteItinerary, getCategoryBadgeClass,
