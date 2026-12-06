@@ -105,6 +105,9 @@
     /* 資訊卡片：電話、地址、付款三行統一結構 */
     .info-rows { display: flex; flex-direction: column; gap: .25rem; margin-top: .25rem; }
     .info-row { display: flex; align-items: flex-start; gap: .375rem; line-height: 1rem; }
+    /* 資訊分頁區塊標題：固定 20px 圖示方塊，與文字置中 */
+    .sec-ico { display: inline-flex; align-items: center; justify-content: center; width: 1.25rem; height: 1.25rem; flex-shrink: 0; }
+    .sec-ico > i { line-height: 1; position: relative; top: 1px; }
     /* 行程卡片：分類標籤（固定高度，字置中）與名稱（行高與標籤一致，第一行對齊） */
     .itin-badge { display: inline-flex; align-items: center; justify-content: center; height: 1.5rem; padding: 0 .5rem; line-height: 1; margin-top: 1px; }
     .itin-badge > span { display: block; line-height: 1; position: relative; top: -0.5px; }
@@ -310,7 +313,7 @@
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
           <div class="flex items-center justify-between mb-3">
             <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
-              <i class="fa-solid fa-plane text-ice-600"></i> 航班資訊
+              <span class="sec-ico text-ice-600"><i class="fa-solid fa-plane"></i></span><span>航班資訊</span>
             </h2>
             <span class="text-[10px] text-slate-400">同步自「行程」</span>
           </div>
@@ -322,15 +325,17 @@
                 <span class="text-ice-600">{{ f.duration }}</span>
               </div>
               <div class="text-slate-600">{{ f.route }}</div>
-              <div v-if="f.baggageChecked || f.baggageCarryon" class="text-slate-500 mt-1">
-                <i class="fa-solid fa-suitcase-rolling mr-1"></i>
-                <span v-if="f.baggageChecked">託運 {{ f.baggageChecked }}kg</span>
-                <span v-if="f.baggageChecked && f.baggageCarryon"> · </span>
-                <span v-if="f.baggageCarryon">隨身 {{ f.baggageCarryon }}kg</span>
+              <div v-if="f.baggageChecked || f.baggageCarryon" class="info-row text-slate-500 mt-1">
+                <span class="itin-ico"><i class="fa-solid fa-suitcase-rolling"></i></span>
+                <span class="min-w-0">
+                  <span v-if="f.baggageChecked">託運 {{ f.baggageChecked }}kg</span>
+                  <span v-if="f.baggageChecked && f.baggageCarryon"> · </span>
+                  <span v-if="f.baggageCarryon">隨身 {{ f.baggageCarryon }}kg</span>
+                </span>
               </div>
               <div v-if="f.price || f.payMethod" class="info-row mt-1">
                 <span class="itin-ico"><i v-if="f.payMethod" :class="payMethodIcon(f.payMethod)" :title="f.payMethod"></i></span>
-                <span v-if="f.price" class="text-ice-700 font-bold">{{ priceDisplay(f.price, f.currency) }}</span>
+                <span v-if="f.price" class="text-ice-700 font-bold">{{ infoPrice(f.price, f.currency) }}</span>
               </div>
               <div class="absolute top-3 right-3 flex flex-col items-center gap-1.5">
                 <button @click="editFlightInfo(f)" class="text-slate-400 hover:text-ice-600 p-1" title="編輯附加文件">
@@ -350,12 +355,12 @@
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
           <div class="flex items-center justify-between mb-3">
             <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
-              <i class="fa-solid fa-hotel text-ice-600"></i> 住宿資訊
+              <span class="sec-ico text-ice-600"><i class="fa-solid fa-hotel"></i></span><span>住宿資訊</span>
             </h2>
             <span class="text-[10px] text-slate-400">同步自「行程」</span>
           </div>
           <div class="space-y-3 text-xs">
-            <div v-for="h in hotelsInfo" :key="h.id" class="border-b border-slate-100 pb-2 last:border-b-0 last:pb-0 relative">
+            <div v-for="h in hotelsInfo" :key="h.id" class="bg-slate-50 p-3 rounded-xl border border-slate-100 relative">
               <div class="text-[10px] text-ice-600 font-bold mb-1">
                 {{ dateList[h.dayIndex] ? dateList[h.dayIndex].date : '' }}<span v-if="h.dayIndexEnd > h.dayIndex"> ~ {{ dateList[h.dayIndexEnd] ? dateList[h.dayIndexEnd].date : '' }}</span>
                 (Day {{ h.dayIndex + 1 }}<span v-if="h.dayIndexEnd > h.dayIndex"> ~ Day {{ h.dayIndexEnd + 1 }}</span>)
@@ -367,7 +372,7 @@
                 <div v-if="h.address" class="info-row text-slate-500"><span class="itin-ico"><i class="fa-solid fa-location-dot"></i></span><span class="min-w-0 break-words">{{ h.address }}</span></div>
                 <div v-if="h.price || h.payMethod" class="info-row">
                   <span class="itin-ico"><i v-if="h.payMethod" :class="payMethodIcon(h.payMethod)" :title="h.payMethod"></i></span>
-                  <span v-if="h.price" class="min-w-0 text-ice-700 font-bold">{{ priceDisplay(h.price, h.currency) }}</span>
+                  <span v-if="h.price" class="min-w-0 text-ice-700 font-bold">{{ infoPrice(h.price, h.currency) }}</span>
                 </div>
               </div>
               <div class="flex items-center gap-2 mt-2 flex-wrap">
@@ -375,7 +380,7 @@
                   <i class="fa-solid fa-location-arrow"></i> 開啟地圖導航
                 </button>
               </div>
-              <div class="absolute top-0 right-0 flex flex-col items-center gap-1.5">
+              <div class="absolute top-3 right-3 flex flex-col items-center gap-1.5">
                 <button @click="editHotelInfo(h)" class="text-slate-400 hover:text-ice-600 p-1">
                   <i class="fa-solid fa-pen text-xs"></i>
                 </button>
@@ -393,21 +398,23 @@
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
           <div class="flex items-center justify-between mb-3">
             <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
-              <i class="fa-solid fa-route text-ice-600"></i> 一日遊
+              <span class="sec-ico text-ice-600"><i class="fa-solid fa-route"></i></span><span>一日遊</span>
             </h2>
             <button @click="openAddDayTourModal" class="w-6 h-6 rounded-full bg-ice-50 text-ice-600 flex items-center justify-center hover:bg-ice-100">
               <i class="fa-solid fa-plus text-xs"></i>
             </button>
           </div>
           <div class="space-y-3 text-xs">
-            <div v-for="t in dayTours" :key="t.id" class="bg-slate-50 p-3 rounded-xl border border-slate-100 relative pr-8">
-              <div class="font-bold text-slate-800">{{ t.name }}</div>
-              <div v-if="t.bookingNo" class="text-slate-600 mt-1">預約號碼：{{ t.bookingNo }}</div>
-              <div v-if="t.time" class="text-slate-600">集合/出發時間：{{ t.time }}</div>
-              <div v-if="t.note" class="text-slate-500 mt-1"><i class="fa-regular fa-sticky-note mr-1"></i>{{ t.note }}</div>
-              <div v-if="t.price || t.payMethod" class="info-row mt-1">
-                <span class="itin-ico"><i v-if="t.payMethod" :class="payMethodIcon(t.payMethod)" :title="t.payMethod"></i></span>
-                <span v-if="t.price" class="text-ice-700 font-bold">{{ priceDisplay(t.price, t.currency) }}</span>
+            <div v-for="t in dayTours" :key="t.id" class="bg-slate-50 p-3 rounded-xl border border-slate-100 relative">
+              <div class="font-bold text-slate-800 text-sm pr-8">{{ t.name }}</div>
+              <div v-if="t.bookingNo || t.time || t.note || t.price || t.payMethod" class="info-rows">
+                <div v-if="t.bookingNo" class="info-row text-slate-500"><span class="itin-ico"><i class="fa-solid fa-hashtag"></i></span><span class="min-w-0 break-words">預約號碼：{{ t.bookingNo }}</span></div>
+                <div v-if="t.time" class="info-row text-slate-500"><span class="itin-ico"><i class="fa-regular fa-clock"></i></span><span class="min-w-0 break-words">集合/出發時間：{{ t.time }}</span></div>
+                <div v-if="t.price || t.payMethod" class="info-row">
+                  <span class="itin-ico"><i v-if="t.payMethod" :class="payMethodIcon(t.payMethod)" :title="t.payMethod"></i></span>
+                  <span v-if="t.price" class="min-w-0 text-ice-700 font-bold">{{ infoPrice(t.price, t.currency) }}</span>
+                </div>
+                <div v-if="t.note" class="info-row text-slate-500"><span class="itin-ico"><i class="fa-regular fa-sticky-note"></i></span><span class="min-w-0 break-words">{{ t.note }}</span></div>
               </div>
               <div class="flex items-center gap-2 mt-2 flex-wrap">
                 <button @click="openMap(t.location || t.name)" class="text-ice-600 font-bold flex items-center gap-1">
@@ -432,26 +439,23 @@
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
           <div class="flex items-center justify-between mb-3">
             <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
-              <i class="fa-solid fa-ticket text-ice-600"></i> 其他預約
+              <span class="sec-ico text-ice-600"><i class="fa-solid fa-ticket"></i></span><span>其他預約</span>
             </h2>
             <button @click="openAddOtherBookingModal" class="w-6 h-6 rounded-full bg-ice-50 text-ice-600 flex items-center justify-center hover:bg-ice-100">
               <i class="fa-solid fa-plus text-xs"></i>
             </button>
           </div>
           <div class="space-y-3 text-xs">
-            <div v-for="b in otherBookings" :key="b.id" class="bg-slate-50 p-3 rounded-xl border border-slate-100 relative pr-8">
-              <div class="font-bold text-slate-800">{{ b.name }}</div>
-              <div v-if="b.bookingNo" class="text-slate-600 mt-1">預約號碼：{{ b.bookingNo }}</div>
-              <div v-if="b.time" class="text-slate-600">時間：{{ b.time }}</div>
-              <div v-if="b.note" class="text-slate-500 mt-1"><i class="fa-regular fa-sticky-note mr-1"></i>{{ b.note }}</div>
-              <div v-if="b.price || b.payMethod" class="info-row mt-1">
-                <span class="itin-ico"><i v-if="b.payMethod" :class="payMethodIcon(b.payMethod)" :title="b.payMethod"></i></span>
-                <span v-if="b.price" class="text-ice-700 font-bold">{{ priceDisplay(b.price, b.currency) }}</span>
-              </div>
-              <div class="flex items-center gap-2 mt-2 flex-wrap">
-                <button @click="openMap(b.location || b.name)" class="text-ice-600 font-bold flex items-center gap-1">
-                  <i class="fa-solid fa-location-arrow"></i> 導航
-                </button>
+            <div v-for="b in otherBookings" :key="b.id" class="bg-slate-50 p-3 rounded-xl border border-slate-100 relative">
+              <div class="font-bold text-slate-800 text-sm pr-8">{{ b.name }}</div>
+              <div v-if="b.bookingNo || b.time || b.note || b.price || b.payMethod" class="info-rows">
+                <div v-if="b.bookingNo" class="info-row text-slate-500"><span class="itin-ico"><i class="fa-solid fa-hashtag"></i></span><span class="min-w-0 break-words">預約號碼：{{ b.bookingNo }}</span></div>
+                <div v-if="b.time" class="info-row text-slate-500"><span class="itin-ico"><i class="fa-regular fa-clock"></i></span><span class="min-w-0 break-words">時間：{{ b.time }}</span></div>
+                <div v-if="b.price || b.payMethod" class="info-row">
+                  <span class="itin-ico"><i v-if="b.payMethod" :class="payMethodIcon(b.payMethod)" :title="b.payMethod"></i></span>
+                  <span v-if="b.price" class="min-w-0 text-ice-700 font-bold">{{ infoPrice(b.price, b.currency) }}</span>
+                </div>
+                <div v-if="b.note" class="info-row text-slate-500"><span class="itin-ico"><i class="fa-regular fa-sticky-note"></i></span><span class="min-w-0 break-words">{{ b.note }}</span></div>
               </div>
               <div class="absolute top-3 right-3 flex flex-col items-center gap-1.5">
                 <button @click="editOtherBooking(b)" class="text-slate-400 hover:text-ice-600 p-1">
@@ -471,28 +475,30 @@
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
           <div class="flex items-center justify-between mb-3">
             <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
-              <i class="fa-solid fa-car text-ice-600"></i> 租車資訊
+              <span class="sec-ico text-ice-600"><i class="fa-solid fa-car"></i></span><span>租車資訊</span>
             </h2>
             <button @click="openAddCarModal" class="w-6 h-6 rounded-full bg-ice-50 text-ice-600 flex items-center justify-center hover:bg-ice-100">
               <i class="fa-solid fa-plus text-xs"></i>
             </button>
           </div>
           <div class="space-y-3 text-xs">
-            <div v-for="c in carRentals" :key="c.id" class="text-slate-600 space-y-1 relative pr-8">
-              <div class="font-bold text-slate-800">{{ c.name }}</div>
-              <div v-if="c.bookingNo">預約號碼：{{ c.bookingNo }}</div>
-              <div v-if="c.pickupTime">取車時間：{{ c.pickupTime }}</div>
-              <div v-if="c.note" class="text-slate-500 mt-1"><i class="fa-regular fa-sticky-note mr-1"></i>{{ c.note }}</div>
-              <div v-if="c.price || c.payMethod" class="info-row mt-1">
-                <span class="itin-ico"><i v-if="c.payMethod" :class="payMethodIcon(c.payMethod)" :title="c.payMethod"></i></span>
-                <span v-if="c.price" class="text-ice-700 font-bold">{{ priceDisplay(c.price, c.currency) }}</span>
+            <div v-for="c in carRentals" :key="c.id" class="bg-slate-50 p-3 rounded-xl border border-slate-100 relative">
+              <div class="font-bold text-slate-800 text-sm pr-8">{{ c.name }}</div>
+              <div v-if="c.bookingNo || c.pickupTime || c.note || c.price || c.payMethod" class="info-rows">
+                <div v-if="c.bookingNo" class="info-row text-slate-500"><span class="itin-ico"><i class="fa-solid fa-hashtag"></i></span><span class="min-w-0 break-words">預約號碼：{{ c.bookingNo }}</span></div>
+                <div v-if="c.pickupTime" class="info-row text-slate-500"><span class="itin-ico"><i class="fa-regular fa-clock"></i></span><span class="min-w-0 break-words">取車時間：{{ c.pickupTime }}</span></div>
+                <div v-if="c.price || c.payMethod" class="info-row">
+                  <span class="itin-ico"><i v-if="c.payMethod" :class="payMethodIcon(c.payMethod)" :title="c.payMethod"></i></span>
+                  <span v-if="c.price" class="min-w-0 text-ice-700 font-bold">{{ infoPrice(c.price, c.currency) }}</span>
+                </div>
+                <div v-if="c.note" class="info-row text-slate-500"><span class="itin-ico"><i class="fa-regular fa-sticky-note"></i></span><span class="min-w-0 break-words">{{ c.note }}</span></div>
               </div>
               <div class="flex items-center gap-2 mt-2 flex-wrap">
                 <button @click="openMap(c.location || c.name)" class="text-ice-600 font-bold flex items-center gap-1">
                   <i class="fa-solid fa-location-arrow"></i> 導航至租車處
                 </button>
               </div>
-              <div class="absolute top-0 right-0 flex flex-col items-center gap-1.5">
+              <div class="absolute top-3 right-3 flex flex-col items-center gap-1.5">
                 <button @click="editCar(c)" class="text-slate-400 hover:text-ice-600 p-1">
                   <i class="fa-solid fa-pen text-xs"></i>
                 </button>
@@ -1201,7 +1207,6 @@
                 </select>
               </div>
             </div>
-            <div v-if="formFlightDoc.price && formFlightDoc.currency === 'JPY'" class="text-[11px] text-ice-600 -mt-2">約合 NT$ {{ Math.round(formFlightDoc.price * jpyRate).toLocaleString() }}</div>
           </template>
           <div v-else class="text-[11px] text-slate-400"><i class="fa-solid fa-circle-info mr-1"></i>機票價格已併入第一段航班（來回總價），這裡不用再填</div>
           <div>
@@ -1270,7 +1275,6 @@
               </select>
             </div>
           </div>
-          <div v-if="formHotelInfo.price && formHotelInfo.currency === 'JPY'" class="text-[11px] text-ice-600 -mt-2">約合 NT$ {{ Math.round(formHotelInfo.price * jpyRate).toLocaleString() }}</div>
           <div>
             <label class="block font-bold text-slate-600 mb-1">相關文件 (訂房確認單等，可多選)</label>
             <input type="file" multiple @change="e => handleDocUploadMulti(e, formHotelInfo.documents)" accept="image/*,application/pdf" class="w-full text-slate-500 text-xs mb-1.5">
@@ -1336,7 +1340,6 @@
               </select>
             </div>
           </div>
-          <div v-if="formDayTour.price && formDayTour.currency === 'JPY'" class="text-[11px] text-ice-600 -mt-2">約合 NT$ {{ Math.round(formDayTour.price * jpyRate).toLocaleString() }}</div>
           <div>
             <label class="block font-bold text-slate-600 mb-1">相關文件 (預約確認單、票券等，可多選)</label>
             <input type="file" multiple @change="e => handleDocUploadMulti(e, formDayTour.documents)" accept="image/*,application/pdf" class="w-full text-slate-500 text-xs mb-1.5">
@@ -1385,10 +1388,6 @@
             <input v-model="formOtherBooking.time" type="text" placeholder="例如：Day 3 全日有效" class="w-full bg-slate-50 border p-2.5 rounded-xl outline-none">
           </div>
           <div>
-            <label class="block font-bold text-slate-600 mb-1">導航搜尋名稱</label>
-            <input v-model="formOtherBooking.location" type="text" placeholder="不填則預設搜尋名稱" class="w-full bg-slate-50 border p-2.5 rounded-xl outline-none">
-          </div>
-          <div>
             <label class="block font-bold text-slate-600 mb-1">付款方式</label>
             <select v-model="formOtherBooking.payMethod" class="w-full bg-slate-50 border p-2.5 rounded-xl outline-none">
               <option value="">未選擇</option>
@@ -1409,7 +1408,6 @@
               </select>
             </div>
           </div>
-          <div v-if="formOtherBooking.price && formOtherBooking.currency === 'JPY'" class="text-[11px] text-ice-600 -mt-2">約合 NT$ {{ Math.round(formOtherBooking.price * jpyRate).toLocaleString() }}</div>
           <div>
             <label class="block font-bold text-slate-600 mb-1">相關文件 (預約確認單、票券等，可多選)</label>
             <input type="file" multiple @change="e => handleDocUploadMulti(e, formOtherBooking.documents)" accept="image/*,application/pdf" class="w-full text-slate-500 text-xs mb-1.5">
@@ -1482,7 +1480,6 @@
               </select>
             </div>
           </div>
-          <div v-if="formCar.price && formCar.currency === 'JPY'" class="text-[11px] text-ice-600 -mt-2">約合 NT$ {{ Math.round(formCar.price * jpyRate).toLocaleString() }}</div>
           <div>
             <label class="block font-bold text-slate-600 mb-1">相關文件 (租車確認單等，可多選)</label>
             <input type="file" multiple @change="e => handleDocUploadMulti(e, formCar.documents)" accept="image/*,application/pdf" class="w-full text-slate-500 text-xs mb-1.5">
@@ -2622,6 +2619,13 @@
         return `NT$ ${num.toLocaleString()}`;
       };
 
+      // 資訊分頁專用：不換算台幣
+      const infoPrice = (price, currency) => {
+        const num = Number(price);
+        if (!price || isNaN(num)) return '';
+        return (currency === 'JPY' ? '¥ ' : 'NT$ ') + num.toLocaleString();
+      };
+
       // 金額欄位：輸入時自動千分位，資料仍存純數字（不含符號，因為幣別可選）
       const moneyText = (n) => (n || n === 0) && Number(n) ? Number(n).toLocaleString('en-US') : '';
       const onMoneyInput = (e, obj) => {
@@ -3701,7 +3705,7 @@
 
       return {
         currentTab, tabs, dateList, selectedDateIndex, categories, selectedCategory,
-        filteredItinerary, openMap, draggingId, onItinPointerDown, weekDayLabels, expandedHours, setUseWeekly, copyWeeklyHours, weekIdxOfSelectedDay, formatDayHours, todayHoursText, toggleHoursExpand, weekDayFull, moneyText, onMoneyInput, ticketYen, ticketInputText, onTicketInput, jpyRate, priceDisplay, payMethodIcon, shoppingList, showShoppingModal, formShopping,
+        filteredItinerary, openMap, draggingId, onItinPointerDown, weekDayLabels, expandedHours, setUseWeekly, copyWeeklyHours, weekIdxOfSelectedDay, formatDayHours, todayHoursText, toggleHoursExpand, weekDayFull, infoPrice, moneyText, onMoneyInput, ticketYen, ticketInputText, onTicketInput, jpyRate, priceDisplay, payMethodIcon, shoppingList, showShoppingModal, formShopping,
         isEditShoppingMode, openAddShoppingModal, editShoppingItem, saveShoppingItem, confirmDeleteShoppingItem,
         setShoppingCardRef, draggingShopping, onGripPointerDown,
         expenses, showExpenseModal, formExpense, isEditExpenseMode, selectedExpenseCats, expenseCategories, toggleExpenseCat, expenseFilterLabel, expenseDdOpen, expenseDdText,
