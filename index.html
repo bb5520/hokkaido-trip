@@ -355,7 +355,7 @@
             <span class="text-[10px] text-slate-400">同步自「行程」</span>
           </div>
           <div class="space-y-3 text-xs">
-            <div v-for="h in hotelsInfo" :key="h.id" class="border-b border-slate-100 pb-2 last:border-b-0 last:pb-0 relative">
+            <div v-for="h in hotelsInfo" :key="h.id" class="bg-slate-50 p-3 rounded-xl border border-slate-100 relative">
               <div class="text-[10px] text-ice-600 font-bold mb-1">
                 {{ dateList[h.dayIndex] ? dateList[h.dayIndex].date : '' }}<span v-if="h.dayIndexEnd > h.dayIndex"> ~ {{ dateList[h.dayIndexEnd] ? dateList[h.dayIndexEnd].date : '' }}</span>
                 (Day {{ h.dayIndex + 1 }}<span v-if="h.dayIndexEnd > h.dayIndex"> ~ Day {{ h.dayIndexEnd + 1 }}</span>)
@@ -375,7 +375,7 @@
                   <i class="fa-solid fa-location-arrow"></i> 開啟地圖導航
                 </button>
               </div>
-              <div class="absolute top-0 right-0 flex flex-col items-center gap-1.5">
+              <div class="absolute top-3 right-3 flex flex-col items-center gap-1.5">
                 <button @click="editHotelInfo(h)" class="text-slate-400 hover:text-ice-600 p-1">
                   <i class="fa-solid fa-pen text-xs"></i>
                 </button>
@@ -400,14 +400,16 @@
             </button>
           </div>
           <div class="space-y-3 text-xs">
-            <div v-for="t in dayTours" :key="t.id" class="bg-slate-50 p-3 rounded-xl border border-slate-100 relative pr-8">
-              <div class="font-bold text-slate-800">{{ t.name }}</div>
-              <div v-if="t.bookingNo" class="text-slate-600 mt-1">預約號碼：{{ t.bookingNo }}</div>
-              <div v-if="t.time" class="text-slate-600">集合/出發時間：{{ t.time }}</div>
-              <div v-if="t.note" class="text-slate-500 mt-1"><i class="fa-regular fa-sticky-note mr-1"></i>{{ t.note }}</div>
-              <div v-if="t.price || t.payMethod" class="info-row mt-1">
-                <span class="itin-ico"><i v-if="t.payMethod" :class="payMethodIcon(t.payMethod)" :title="t.payMethod"></i></span>
-                <span v-if="t.price" class="text-ice-700 font-bold">{{ priceDisplay(t.price, t.currency) }}</span>
+            <div v-for="t in dayTours" :key="t.id" class="bg-slate-50 p-3 rounded-xl border border-slate-100 relative">
+              <div class="font-bold text-slate-800 text-sm pr-8">{{ t.name }}</div>
+              <div v-if="t.bookingNo || t.time || t.note || t.price || t.payMethod" class="info-rows">
+                <div v-if="t.bookingNo" class="info-row text-slate-500"><span class="itin-ico"><i class="fa-solid fa-hashtag"></i></span><span class="min-w-0 break-words">預約號碼：{{ t.bookingNo }}</span></div>
+                <div v-if="t.time" class="info-row text-slate-500"><span class="itin-ico"><i class="fa-regular fa-clock"></i></span><span class="min-w-0 break-words">集合/出發時間：{{ t.time }}</span></div>
+                <div v-if="t.note" class="info-row text-slate-500"><span class="itin-ico"><i class="fa-regular fa-sticky-note"></i></span><span class="min-w-0 break-words">{{ t.note }}</span></div>
+                <div v-if="t.price || t.payMethod" class="info-row">
+                  <span class="itin-ico"><i v-if="t.payMethod" :class="payMethodIcon(t.payMethod)" :title="t.payMethod"></i></span>
+                  <span v-if="t.price" class="min-w-0 text-ice-700 font-bold">{{ priceDisplay(t.price, t.currency) }}</span>
+                </div>
               </div>
               <div class="flex items-center gap-2 mt-2 flex-wrap">
                 <button @click="openMap(t.location || t.name)" class="text-ice-600 font-bold flex items-center gap-1">
@@ -439,14 +441,16 @@
             </button>
           </div>
           <div class="space-y-3 text-xs">
-            <div v-for="b in otherBookings" :key="b.id" class="bg-slate-50 p-3 rounded-xl border border-slate-100 relative pr-8">
-              <div class="font-bold text-slate-800">{{ b.name }}</div>
-              <div v-if="b.bookingNo" class="text-slate-600 mt-1">預約號碼：{{ b.bookingNo }}</div>
-              <div v-if="b.time" class="text-slate-600">時間：{{ b.time }}</div>
-              <div v-if="b.note" class="text-slate-500 mt-1"><i class="fa-regular fa-sticky-note mr-1"></i>{{ b.note }}</div>
-              <div v-if="b.price || b.payMethod" class="info-row mt-1">
-                <span class="itin-ico"><i v-if="b.payMethod" :class="payMethodIcon(b.payMethod)" :title="b.payMethod"></i></span>
-                <span v-if="b.price" class="text-ice-700 font-bold">{{ priceDisplay(b.price, b.currency) }}</span>
+            <div v-for="b in otherBookings" :key="b.id" class="bg-slate-50 p-3 rounded-xl border border-slate-100 relative">
+              <div class="font-bold text-slate-800 text-sm pr-8">{{ b.name }}</div>
+              <div v-if="b.bookingNo || b.time || b.note || b.price || b.payMethod" class="info-rows">
+                <div v-if="b.bookingNo" class="info-row text-slate-500"><span class="itin-ico"><i class="fa-solid fa-hashtag"></i></span><span class="min-w-0 break-words">預約號碼：{{ b.bookingNo }}</span></div>
+                <div v-if="b.time" class="info-row text-slate-500"><span class="itin-ico"><i class="fa-regular fa-clock"></i></span><span class="min-w-0 break-words">時間：{{ b.time }}</span></div>
+                <div v-if="b.note" class="info-row text-slate-500"><span class="itin-ico"><i class="fa-regular fa-sticky-note"></i></span><span class="min-w-0 break-words">{{ b.note }}</span></div>
+                <div v-if="b.price || b.payMethod" class="info-row">
+                  <span class="itin-ico"><i v-if="b.payMethod" :class="payMethodIcon(b.payMethod)" :title="b.payMethod"></i></span>
+                  <span v-if="b.price" class="min-w-0 text-ice-700 font-bold">{{ priceDisplay(b.price, b.currency) }}</span>
+                </div>
               </div>
               <div class="flex items-center gap-2 mt-2 flex-wrap">
                 <button @click="openMap(b.location || b.name)" class="text-ice-600 font-bold flex items-center gap-1">
@@ -478,21 +482,23 @@
             </button>
           </div>
           <div class="space-y-3 text-xs">
-            <div v-for="c in carRentals" :key="c.id" class="text-slate-600 space-y-1 relative pr-8">
-              <div class="font-bold text-slate-800">{{ c.name }}</div>
-              <div v-if="c.bookingNo">預約號碼：{{ c.bookingNo }}</div>
-              <div v-if="c.pickupTime">取車時間：{{ c.pickupTime }}</div>
-              <div v-if="c.note" class="text-slate-500 mt-1"><i class="fa-regular fa-sticky-note mr-1"></i>{{ c.note }}</div>
-              <div v-if="c.price || c.payMethod" class="info-row mt-1">
-                <span class="itin-ico"><i v-if="c.payMethod" :class="payMethodIcon(c.payMethod)" :title="c.payMethod"></i></span>
-                <span v-if="c.price" class="text-ice-700 font-bold">{{ priceDisplay(c.price, c.currency) }}</span>
+            <div v-for="c in carRentals" :key="c.id" class="bg-slate-50 p-3 rounded-xl border border-slate-100 relative">
+              <div class="font-bold text-slate-800 text-sm pr-8">{{ c.name }}</div>
+              <div v-if="c.bookingNo || c.pickupTime || c.note || c.price || c.payMethod" class="info-rows">
+                <div v-if="c.bookingNo" class="info-row text-slate-500"><span class="itin-ico"><i class="fa-solid fa-hashtag"></i></span><span class="min-w-0 break-words">預約號碼：{{ c.bookingNo }}</span></div>
+                <div v-if="c.pickupTime" class="info-row text-slate-500"><span class="itin-ico"><i class="fa-regular fa-clock"></i></span><span class="min-w-0 break-words">取車時間：{{ c.pickupTime }}</span></div>
+                <div v-if="c.note" class="info-row text-slate-500"><span class="itin-ico"><i class="fa-regular fa-sticky-note"></i></span><span class="min-w-0 break-words">{{ c.note }}</span></div>
+                <div v-if="c.price || c.payMethod" class="info-row">
+                  <span class="itin-ico"><i v-if="c.payMethod" :class="payMethodIcon(c.payMethod)" :title="c.payMethod"></i></span>
+                  <span v-if="c.price" class="min-w-0 text-ice-700 font-bold">{{ priceDisplay(c.price, c.currency) }}</span>
+                </div>
               </div>
               <div class="flex items-center gap-2 mt-2 flex-wrap">
                 <button @click="openMap(c.location || c.name)" class="text-ice-600 font-bold flex items-center gap-1">
                   <i class="fa-solid fa-location-arrow"></i> 導航至租車處
                 </button>
               </div>
-              <div class="absolute top-0 right-0 flex flex-col items-center gap-1.5">
+              <div class="absolute top-3 right-3 flex flex-col items-center gap-1.5">
                 <button @click="editCar(c)" class="text-slate-400 hover:text-ice-600 p-1">
                   <i class="fa-solid fa-pen text-xs"></i>
                 </button>
