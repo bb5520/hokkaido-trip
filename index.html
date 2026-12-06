@@ -1196,7 +1196,7 @@
             </div>
             <div class="grid grid-cols-2 gap-2">
               <div>
-                <label class="block font-bold text-slate-600 mb-1">金額（來回總價）</label>
+                <label class="block font-bold text-slate-600 mb-1">金額 (來回總價)</label>
                 <input :value="moneyText(formFlightDoc.price)" @input="onMoneyInput($event, formFlightDoc)" type="text" inputmode="numeric" autocomplete="off" placeholder="例如：12,000" class="w-full bg-slate-50 border p-2.5 rounded-xl outline-none">
               </div>
               <div>
@@ -1659,7 +1659,7 @@
           <div class="grid grid-cols-2 gap-2">
             <div>
               <label class="block font-bold text-slate-600 mb-1">金額 <span class="text-red-500">*</span></label>
-              <input v-model.number="formExpense.amount" type="number" class="w-full bg-slate-50 border p-2.5 rounded-xl outline-none">
+              <input :value="moneyText(formExpense.amount)" @input="onAmountInput($event, formExpense)" type="text" inputmode="numeric" autocomplete="off" placeholder="例如：1,500" class="w-full bg-slate-50 border p-2.5 rounded-xl outline-none">
             </div>
             <div>
               <label class="block font-bold text-slate-600 mb-1">幣別</label>
@@ -1669,7 +1669,6 @@
               </select>
             </div>
           </div>
-          <div v-if="formExpense.amount && formExpense.currency === 'JPY'" class="text-[11px] text-ice-600 -mt-2">約合 NT$ {{ Math.round(formExpense.amount * jpyRate).toLocaleString() }}</div>
         </div>
         <div class="flex gap-2 pt-2">
           <button v-if="isEditExpenseMode" @click="confirmDeleteExpense(formExpense.id)" class="flex-1 bg-red-100 text-red-600 font-bold py-2.5 rounded-xl">刪除</button>
@@ -2619,11 +2618,20 @@
         return `NT$ ${num.toLocaleString()}`;
       };
 
-      // 資訊分頁專用：不換算台幣
+      // 資訊分頁專用：千分位
       const infoPrice = (price, currency) => {
         const num = Number(price);
         if (!price || isNaN(num)) return '';
         return (currency === 'JPY' ? '¥ ' : 'NT$ ') + num.toLocaleString();
+      };
+
+      // 花費分頁：欄位叫 amount，做法同 onMoneyInput
+      const onAmountInput = (e, obj) => {
+        if (e.isComposing) return;
+        const v = e.target.value.replace(/\D/g, '').slice(0, 9);
+        obj.amount = v ? parseInt(v, 10) : null;
+        const out = moneyText(obj.amount);
+        nextTick(() => { if (e.target.value !== out) e.target.value = out; });
       };
 
       // 金額欄位：輸入時自動千分位，資料仍存純數字（不含符號，因為幣別可選）
@@ -3705,7 +3713,7 @@
 
       return {
         currentTab, tabs, dateList, selectedDateIndex, categories, selectedCategory,
-        filteredItinerary, openMap, draggingId, onItinPointerDown, weekDayLabels, expandedHours, setUseWeekly, copyWeeklyHours, weekIdxOfSelectedDay, formatDayHours, todayHoursText, toggleHoursExpand, weekDayFull, infoPrice, moneyText, onMoneyInput, ticketYen, ticketInputText, onTicketInput, jpyRate, priceDisplay, payMethodIcon, shoppingList, showShoppingModal, formShopping,
+        filteredItinerary, openMap, draggingId, onItinPointerDown, weekDayLabels, expandedHours, setUseWeekly, copyWeeklyHours, weekIdxOfSelectedDay, formatDayHours, todayHoursText, toggleHoursExpand, weekDayFull, infoPrice, moneyText, onMoneyInput, onAmountInput, ticketYen, ticketInputText, onTicketInput, jpyRate, priceDisplay, payMethodIcon, shoppingList, showShoppingModal, formShopping,
         isEditShoppingMode, openAddShoppingModal, editShoppingItem, saveShoppingItem, confirmDeleteShoppingItem,
         setShoppingCardRef, draggingShopping, onGripPointerDown,
         expenses, showExpenseModal, formExpense, isEditExpenseMode, selectedExpenseCats, expenseCategories, toggleExpenseCat, expenseFilterLabel, expenseDdOpen, expenseDdText,
