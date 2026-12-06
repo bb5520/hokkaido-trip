@@ -797,7 +797,7 @@
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
           <div class="flex items-center justify-between">
             <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
-              <i class="fa-solid fa-image text-ice-600"></i> 首頁封面照片
+              <span class="sec-ico text-ice-600"><i class="fa-solid fa-image"></i></span><span>首頁封面照片</span>
             </h2>
             <button @click="openBannerModal" class="text-slate-400 hover:text-ice-600 p-1" title="更換封面照片"><i class="fa-solid fa-pen text-xs"></i></button>
           </div>
@@ -806,7 +806,7 @@
         <!-- 旅行日期設定 -->
         <div class="bg-white rounded-2xl py-4 px-3 shadow-sm border border-slate-100">
           <h2 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
-            <i class="fa-solid fa-calendar-days text-ice-600"></i> 旅行日期設定
+            <span class="sec-ico text-ice-600"><i class="fa-solid fa-calendar-days"></i></span><span>旅行日期設定</span>
           </h2>
           <div class="space-y-3 text-xs">
             <div class="overflow-hidden">
@@ -826,7 +826,7 @@
         <!-- 匯率手動調整 -->
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
           <h2 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
-            <i class="fa-solid fa-money-bill-transfer text-ice-600"></i> 匯率手動調整
+            <span class="sec-ico text-ice-600"><i class="fa-solid fa-money-bill-transfer"></i></span><span>匯率手動調整</span>
           </h2>
           <div class="flex items-center gap-2">
             <span class="text-xs text-slate-500 font-bold whitespace-nowrap">1 台幣 (TWD) =</span>
@@ -842,7 +842,7 @@
         <!-- 儲存空間使用量 -->
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
           <h2 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
-            <i class="fa-solid fa-database text-ice-600"></i> 儲存空間使用量
+            <span class="sec-ico text-ice-600"><i class="fa-solid fa-database"></i></span><span>儲存空間使用量</span>
           </h2>
           <template v-if="storageInfo.supported">
             <div class="flex justify-between text-xs text-slate-600 mb-1.5">
@@ -854,7 +854,7 @@
                   :style="{ width: Math.min(100, (storageInfo.usage / storageInfo.quota) * 100) + '%' }"></div>
             </div>
             <button @click="checkStorageUsage" class="text-[11px] text-ice-600 mt-2 flex items-center gap-1">
-              <i class="fa-solid fa-rotate"></i> 重新整理
+              <span class="btn-ico"><i class="fa-solid fa-rotate"></i></span><span>重新整理</span>
             </button>
           </template>
           <div v-else class="text-xs text-slate-400">此瀏覽器不支援儲存空間查詢</div>
@@ -863,7 +863,7 @@
         <!-- 資料備份與還原 -->
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
           <h2 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
-            <i class="fa-solid fa-hard-drive text-ice-600"></i> 資料備份與還原
+            <span class="sec-ico text-ice-600"><i class="fa-solid fa-hard-drive"></i></span><span>資料備份與還原</span>
           </h2>
           <div class="text-[11px] text-slate-500 mb-4 leading-relaxed">
             <p>強烈建議定期備份！將目前的行程、花費與所有照片匯出至手機儲存空間中。</p>
@@ -871,10 +871,10 @@
 
           <div class="grid grid-cols-2 gap-3">
             <button @click="exportData" class="flex items-center justify-center gap-1.5 bg-ice-50 text-ice-700 font-bold py-2.5 rounded-xl text-sm border border-ice-100 hover:bg-ice-100 active:scale-95 transition">
-              <i class="fa-solid fa-download"></i> 匯出備份
+              <span class="btn-ico"><i class="fa-solid fa-download"></i></span><span>匯出備份</span>
             </button>
             <button @click="triggerImport" class="flex items-center justify-center gap-1.5 bg-slate-50 text-slate-700 font-bold py-2.5 rounded-xl text-sm border border-slate-200 hover:bg-slate-100 active:scale-95 transition">
-              <i class="fa-solid fa-upload"></i> 還原備份
+              <span class="btn-ico"><i class="fa-solid fa-upload"></i></span><span>還原備份</span>
             </button>
           </div>
           <input type="file" ref="fileInputRef" accept=".json" class="hidden" @change="importData">
@@ -883,14 +883,14 @@
         <!-- 帳號與雲端同步（按鈕由 sync.js 以 data-sync 接手） -->
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
           <h2 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
-            <i class="fa-solid fa-cloud text-ice-600"></i> 帳號與雲端同步
+            <span class="sec-ico text-ice-600"><i class="fa-solid fa-cloud"></i></span><span>帳號與雲端同步</span>
           </h2>
           <div class="grid grid-cols-2 gap-3">
             <button data-sync="now" class="flex items-center justify-center gap-1.5 bg-ice-50 text-ice-700 font-bold py-2.5 rounded-xl text-sm border border-ice-100 active:scale-95 transition">
-              <i class="fa-solid fa-rotate"></i> 立即同步
+              <span class="btn-ico"><i class="fa-solid fa-rotate"></i></span><span>立即同步</span>
             </button>
             <button data-sync="logout" class="flex items-center justify-center gap-1.5 bg-red-50 text-red-600 font-bold py-2.5 rounded-xl text-sm border border-red-100 active:scale-95 transition">
-              <i class="fa-solid fa-right-from-bracket"></i> 登出
+              <span class="btn-ico"><i class="fa-solid fa-right-from-bracket"></i></span><span>登出</span>
             </button>
           </div>
         </div>
