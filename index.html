@@ -102,6 +102,9 @@
     /* 行程卡片資訊列的小圖示：固定 16px 方塊，與 text-xs 的行高一致，再微調往下 */
     .itin-ico { display: inline-flex; align-items: center; justify-content: center; width: 1rem; height: 1rem; flex-shrink: 0; }
     .itin-ico > i { line-height: 1; position: relative; top: 1px; }
+    /* 資訊卡片：電話、地址、付款三行統一結構 */
+    .info-rows { display: flex; flex-direction: column; gap: .25rem; margin-top: .25rem; }
+    .info-row { display: flex; align-items: flex-start; gap: .375rem; line-height: 1rem; }
     /* 行程卡片：分類標籤（固定高度，字置中）與名稱（行高與標籤一致，第一行對齊） */
     .itin-badge { display: inline-flex; align-items: center; justify-content: center; height: 1.5rem; padding: 0 .5rem; line-height: 1; margin-top: 1px; }
     .itin-badge > span { display: block; line-height: 1; position: relative; top: -0.5px; }
@@ -325,9 +328,9 @@
                 <span v-if="f.baggageChecked && f.baggageCarryon"> · </span>
                 <span v-if="f.baggageCarryon">隨身 {{ f.baggageCarryon }}kg</span>
               </div>
-              <div v-if="f.price || f.payMethod" class="flex items-center gap-1.5 mt-1.5 pr-8">
-                <i v-if="f.payMethod" :class="payMethodIcon(f.payMethod)" :title="f.payMethod"></i>
-                <span v-if="f.price" class="text-ice-700 font-bold">{{ priceDisplay(f.price, f.currency) }}<span v-if="flightsInfo.length > 1" class="text-[10px] text-slate-400 font-normal ml-1">（來回總價）</span></span>
+              <div v-if="f.price || f.payMethod" class="info-row mt-1">
+                <span class="itin-ico"><i v-if="f.payMethod" :class="payMethodIcon(f.payMethod)" :title="f.payMethod"></i></span>
+                <span v-if="f.price" class="text-ice-700 font-bold">{{ priceDisplay(f.price, f.currency) }}</span>
               </div>
               <div class="absolute top-3 right-3 flex flex-col items-center gap-1.5">
                 <button @click="editFlightInfo(f)" class="text-slate-400 hover:text-ice-600 p-1" title="編輯附加文件">
@@ -359,11 +362,13 @@
                 <span v-if="h.dayIndexEnd > h.dayIndex"> · {{ h.dayIndexEnd - h.dayIndex }}晚</span>
               </div>
               <div class="font-bold text-slate-800 text-sm pr-8">{{ h.name }}</div>
-              <div v-if="h.phone" class="text-slate-500 mt-1"><i class="fa-solid fa-phone mr-1"></i>{{ h.phone }}</div>
-              <div v-if="h.address" class="text-slate-500"><i class="fa-solid fa-location-dot mr-1"></i>{{ h.address }}</div>
-              <div v-if="h.price || h.payMethod" class="flex items-center gap-1.5 mt-1">
-                <i v-if="h.payMethod" :class="payMethodIcon(h.payMethod)" :title="h.payMethod"></i>
-                <span v-if="h.price" class="text-ice-700 font-bold">{{ priceDisplay(h.price, h.currency) }}</span>
+              <div v-if="h.phone || h.address || h.price || h.payMethod" class="info-rows">
+                <div v-if="h.phone" class="info-row text-slate-500"><span class="itin-ico"><i class="fa-solid fa-phone"></i></span><span class="min-w-0">{{ h.phone }}</span></div>
+                <div v-if="h.address" class="info-row text-slate-500"><span class="itin-ico"><i class="fa-solid fa-location-dot"></i></span><span class="min-w-0 break-words">{{ h.address }}</span></div>
+                <div v-if="h.price || h.payMethod" class="info-row">
+                  <span class="itin-ico"><i v-if="h.payMethod" :class="payMethodIcon(h.payMethod)" :title="h.payMethod"></i></span>
+                  <span v-if="h.price" class="min-w-0 text-ice-700 font-bold">{{ priceDisplay(h.price, h.currency) }}</span>
+                </div>
               </div>
               <div class="flex items-center gap-2 mt-2 flex-wrap">
                 <button @click="openMap(h.location || h.name)" class="text-ice-600 font-bold flex items-center gap-1">
@@ -400,8 +405,8 @@
               <div v-if="t.bookingNo" class="text-slate-600 mt-1">預約號碼：{{ t.bookingNo }}</div>
               <div v-if="t.time" class="text-slate-600">集合/出發時間：{{ t.time }}</div>
               <div v-if="t.note" class="text-slate-500 mt-1"><i class="fa-regular fa-sticky-note mr-1"></i>{{ t.note }}</div>
-              <div v-if="t.price || t.payMethod" class="flex items-center gap-1.5 mt-1">
-                <i v-if="t.payMethod" :class="payMethodIcon(t.payMethod)" :title="t.payMethod"></i>
+              <div v-if="t.price || t.payMethod" class="info-row mt-1">
+                <span class="itin-ico"><i v-if="t.payMethod" :class="payMethodIcon(t.payMethod)" :title="t.payMethod"></i></span>
                 <span v-if="t.price" class="text-ice-700 font-bold">{{ priceDisplay(t.price, t.currency) }}</span>
               </div>
               <div class="flex items-center gap-2 mt-2 flex-wrap">
@@ -439,8 +444,8 @@
               <div v-if="b.bookingNo" class="text-slate-600 mt-1">預約號碼：{{ b.bookingNo }}</div>
               <div v-if="b.time" class="text-slate-600">時間：{{ b.time }}</div>
               <div v-if="b.note" class="text-slate-500 mt-1"><i class="fa-regular fa-sticky-note mr-1"></i>{{ b.note }}</div>
-              <div v-if="b.price || b.payMethod" class="flex items-center gap-1.5 mt-1">
-                <i v-if="b.payMethod" :class="payMethodIcon(b.payMethod)" :title="b.payMethod"></i>
+              <div v-if="b.price || b.payMethod" class="info-row mt-1">
+                <span class="itin-ico"><i v-if="b.payMethod" :class="payMethodIcon(b.payMethod)" :title="b.payMethod"></i></span>
                 <span v-if="b.price" class="text-ice-700 font-bold">{{ priceDisplay(b.price, b.currency) }}</span>
               </div>
               <div class="flex items-center gap-2 mt-2 flex-wrap">
@@ -478,8 +483,8 @@
               <div v-if="c.bookingNo">預約號碼：{{ c.bookingNo }}</div>
               <div v-if="c.pickupTime">取車時間：{{ c.pickupTime }}</div>
               <div v-if="c.note" class="text-slate-500 mt-1"><i class="fa-regular fa-sticky-note mr-1"></i>{{ c.note }}</div>
-              <div v-if="c.price || c.payMethod" class="flex items-center gap-1.5">
-                <i v-if="c.payMethod" :class="payMethodIcon(c.payMethod)" :title="c.payMethod"></i>
+              <div v-if="c.price || c.payMethod" class="info-row mt-1">
+                <span class="itin-ico"><i v-if="c.payMethod" :class="payMethodIcon(c.payMethod)" :title="c.payMethod"></i></span>
                 <span v-if="c.price" class="text-ice-700 font-bold">{{ priceDisplay(c.price, c.currency) }}</span>
               </div>
               <div class="flex items-center gap-2 mt-2 flex-wrap">
