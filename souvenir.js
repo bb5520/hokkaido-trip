@@ -281,10 +281,10 @@ function stats(){[["who","未指定","fa-user","依人統計"],["store","未填�
 function draw(){
  if(!root)return;root.textContent="";
  var up=h("button","w-full flex items-center justify-center gap-1.5 bg-ice-600 text-white font-bold py-2.5 rounded-xl text-sm active:scale-95 transition"),fm=h("input"),sg=h("div","flex gap-1 bg-white border border-slate-100 rounded-2xl p-1 shadow-sm");
- up.appendChild(h("i","fa-solid fa-camera"));up.appendChild(document.createTextNode("批次上傳照片"));
+ var ui0=h("span","btn-ico");ui0.appendChild(h("i","fa-solid fa-camera"));up.appendChild(ui0);up.appendChild(h("span",null,"批次上傳照片"));
  fm.type="file";fm.accept="image/*";fm.multiple=true;fm.hidden=true;
  on(up,"click",function(){fm.click()});on(fm,"change",function(){var a=[].slice.call(fm.files);fm.value="";batch(a)});
- [["store","fa-store","依店家"],["who","fa-user","依人"],["stats","fa-chart-bar","統計"]].forEach(function(m){var act=m[0]==="stats"?view==="stats":(view==="list"&&grp===m[0]),b=h("button","flex-1 py-2 rounded-xl text-xs flex items-center justify-center gap-1.5 "+(act?"bg-ice-600 text-white font-bold":"text-slate-500 font-medium"));b.appendChild(h("i","fa-solid "+m[1]));b.appendChild(document.createTextNode(m[2]));on(b,"click",function(){if(m[0]==="stats")view="stats";else{view="list";grp=m[0];fg=""}draw()});sg.appendChild(b)});
+ [["store","fa-store","依店家"],["who","fa-user","依人"],["stats","fa-chart-bar","統計"]].forEach(function(m){var act=m[0]==="stats"?view==="stats":(view==="list"&&grp===m[0]),b=h("button","flex-1 py-2 rounded-xl text-xs flex items-center justify-center gap-1.5 "+(act?"bg-ice-600 text-white font-bold":"text-slate-500 font-medium"));var si0=h("span","btn-ico");si0.appendChild(h("i","fa-solid "+m[1]));b.appendChild(si0);b.appendChild(h("span",null,m[2]));on(b,"click",function(){if(m[0]==="stats")view="stats";else{view="list";grp=m[0];fg=""}draw()});sg.appendChild(b)});
  root.appendChild(up);root.appendChild(fm);root.appendChild(sg);
  if(view==="stats")stats();else list();
  var f=ib("fixed bottom-24 right-6 w-14 h-14 bg-ice-600 text-white rounded-full shadow-xl flex items-center justify-center text-2xl hover:bg-ice-700 active:scale-95 transition z-40","fa-plus");f.setAttribute("aria-label","新增伴手禮");on(f,"click",function(){openSheet(null)});root.appendChild(f)}
