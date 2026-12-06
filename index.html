@@ -1186,7 +1186,7 @@
             <div class="grid grid-cols-2 gap-2">
               <div>
                 <label class="block font-bold text-slate-600 mb-1">金額（來回總價）</label>
-                <input v-model.number="formFlightDoc.price" type="number" placeholder="例如：12000" class="w-full bg-slate-50 border p-2.5 rounded-xl outline-none">
+                <input :value="moneyText(formFlightDoc.price)" @input="onMoneyInput($event, formFlightDoc)" type="text" inputmode="numeric" autocomplete="off" placeholder="例如：12,000" class="w-full bg-slate-50 border p-2.5 rounded-xl outline-none">
               </div>
               <div>
                 <label class="block font-bold text-slate-600 mb-1">幣別</label>
@@ -1255,7 +1255,7 @@
           <div class="grid grid-cols-2 gap-2">
             <div>
               <label class="block font-bold text-slate-600 mb-1">金額</label>
-              <input v-model.number="formHotelInfo.price" type="number" placeholder="例如：15000" class="w-full bg-slate-50 border p-2.5 rounded-xl outline-none">
+              <input :value="moneyText(formHotelInfo.price)" @input="onMoneyInput($event, formHotelInfo)" type="text" inputmode="numeric" autocomplete="off" placeholder="例如：15,000" class="w-full bg-slate-50 border p-2.5 rounded-xl outline-none">
             </div>
             <div>
               <label class="block font-bold text-slate-600 mb-1">幣別</label>
@@ -1321,7 +1321,7 @@
           <div class="grid grid-cols-2 gap-2">
             <div>
               <label class="block font-bold text-slate-600 mb-1">金額</label>
-              <input v-model.number="formDayTour.price" type="number" placeholder="例如：3500" class="w-full bg-slate-50 border p-2.5 rounded-xl outline-none">
+              <input :value="moneyText(formDayTour.price)" @input="onMoneyInput($event, formDayTour)" type="text" inputmode="numeric" autocomplete="off" placeholder="例如：3,500" class="w-full bg-slate-50 border p-2.5 rounded-xl outline-none">
             </div>
             <div>
               <label class="block font-bold text-slate-600 mb-1">幣別</label>
@@ -1394,7 +1394,7 @@
           <div class="grid grid-cols-2 gap-2">
             <div>
               <label class="block font-bold text-slate-600 mb-1">金額</label>
-              <input v-model.number="formOtherBooking.price" type="number" placeholder="例如：1000" class="w-full bg-slate-50 border p-2.5 rounded-xl outline-none">
+              <input :value="moneyText(formOtherBooking.price)" @input="onMoneyInput($event, formOtherBooking)" type="text" inputmode="numeric" autocomplete="off" placeholder="例如：1,000" class="w-full bg-slate-50 border p-2.5 rounded-xl outline-none">
             </div>
             <div>
               <label class="block font-bold text-slate-600 mb-1">幣別</label>
@@ -1467,7 +1467,7 @@
           <div class="grid grid-cols-2 gap-2">
             <div>
               <label class="block font-bold text-slate-600 mb-1">金額</label>
-              <input v-model.number="formCar.price" type="number" placeholder="例如：8000" class="w-full bg-slate-50 border p-2.5 rounded-xl outline-none">
+              <input :value="moneyText(formCar.price)" @input="onMoneyInput($event, formCar)" type="text" inputmode="numeric" autocomplete="off" placeholder="例如：8,000" class="w-full bg-slate-50 border p-2.5 rounded-xl outline-none">
             </div>
             <div>
               <label class="block font-bold text-slate-600 mb-1">幣別</label>
