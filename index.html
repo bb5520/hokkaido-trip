@@ -2617,6 +2617,16 @@
         return `NT$ ${num.toLocaleString()}`;
       };
 
+      // 金額欄位：輸入時自動千分位，資料仍存純數字（不含符號，因為幣別可選）
+      const moneyText = (n) => (n || n === 0) && Number(n) ? Number(n).toLocaleString('en-US') : '';
+      const onMoneyInput = (e, obj) => {
+        if (e.isComposing) return;
+        const v = e.target.value.replace(/\D/g, '').slice(0, 9);
+        obj.price = v ? parseInt(v, 10) : null;
+        const out = moneyText(obj.price);
+        nextTick(() => { if (e.target.value !== out) e.target.value = out; });
+      };
+
       const ticketYen = (n) => n ? '¥' + Number(n).toLocaleString() : '';
       // 輸入框內顯示「¥ 1,000」，資料只存純數字
       const ticketInputText = (n) => n ? '¥ ' + Number(n).toLocaleString('en-US') : '';
@@ -3686,7 +3696,7 @@
 
       return {
         currentTab, tabs, dateList, selectedDateIndex, categories, selectedCategory,
-        filteredItinerary, openMap, draggingId, onItinPointerDown, weekDayLabels, expandedHours, setUseWeekly, copyWeeklyHours, weekIdxOfSelectedDay, formatDayHours, todayHoursText, toggleHoursExpand, weekDayFull, ticketYen, ticketInputText, onTicketInput, jpyRate, priceDisplay, payMethodIcon, shoppingList, showShoppingModal, formShopping,
+        filteredItinerary, openMap, draggingId, onItinPointerDown, weekDayLabels, expandedHours, setUseWeekly, copyWeeklyHours, weekIdxOfSelectedDay, formatDayHours, todayHoursText, toggleHoursExpand, weekDayFull, moneyText, onMoneyInput, ticketYen, ticketInputText, onTicketInput, jpyRate, priceDisplay, payMethodIcon, shoppingList, showShoppingModal, formShopping,
         isEditShoppingMode, openAddShoppingModal, editShoppingItem, saveShoppingItem, confirmDeleteShoppingItem,
         setShoppingCardRef, draggingShopping, onGripPointerDown,
         expenses, showExpenseModal, formExpense, isEditExpenseMode, selectedExpenseCats, expenseCategories, toggleExpenseCat, expenseFilterLabel, expenseDdOpen, expenseDdText,
