@@ -1489,7 +1489,6 @@
               </select>
             </div>
           </div>
-          <div v-if="formCar.price && formCar.currency === 'JPY'" class="text-[11px] text-ice-600 -mt-2">約合 NT$ {{ Math.round(formCar.price * jpyRate).toLocaleString() }}</div>
           <div>
             <label class="block font-bold text-slate-600 mb-1">相關文件 (租車確認單等，可多選)</label>
             <input type="file" multiple @change="e => handleDocUploadMulti(e, formCar.documents)" accept="image/*,application/pdf" class="w-full text-slate-500 text-xs mb-1.5">
