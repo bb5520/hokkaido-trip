@@ -367,10 +367,11 @@
           </div>
           <div class="space-y-3 text-xs">
             <div v-for="h in hotelsInfo" :key="h.id" class="bg-slate-50 p-3 rounded-xl border border-slate-100 relative">
-              <div class="text-[11px] text-ice-600 font-bold mb-1">
-                <i class="fa-regular fa-calendar mr-1"></i>{{ stayPeriodText(h) }}
+              <div class="text-[10px] text-ice-600 font-bold mb-1">
+                {{ dateList[h.dayIndex] ? dateList[h.dayIndex].date : '' }}<span v-if="h.dayIndexEnd > h.dayIndex"> ~ {{ dateList[h.dayIndexEnd] ? dateList[h.dayIndexEnd].date : '' }}</span>
+                (Day {{ h.dayIndex + 1 }}<span v-if="h.dayIndexEnd > h.dayIndex"> ~ Day {{ h.dayIndexEnd + 1 }}</span>)
+                <span v-if="h.dayIndexEnd > h.dayIndex"> · {{ h.dayIndexEnd - h.dayIndex }}晚</span>
               </div>
-              <div class="text-[10px] text-slate-400 mb-1">Day {{ h.dayIndex + 1 }}<span v-if="h.dayIndexEnd > h.dayIndex"> ~ Day {{ h.dayIndexEnd + 1 }}</span></div>
               <div class="font-bold text-slate-800 text-sm pr-8">{{ h.name }}</div>
               <div v-if="h.phone || h.address || h.price || h.payMethod" class="info-rows">
                 <div v-if="h.phone" class="info-row text-slate-500"><span class="itin-ico"><i class="fa-solid fa-phone"></i></span><span class="min-w-0">{{ h.phone }}</span></div>
@@ -2828,17 +2829,6 @@
         };
       }));
 
-      // 住宿期間：dayIndex = 入住那天，dayIndexEnd = 最後一晚；退房 = 最後一晚的隔天
-      const stayDateText = (dayIdx) => {
-        const d = new Date(tripStartDate.value + 'T00:00:00');
-        d.setDate(d.getDate() + dayIdx);
-        return `${d.getMonth() + 1}/${d.getDate()}（${'日一二三四五六'[d.getDay()]}）`;
-      };
-      const stayPeriodText = (h) => {
-        const nights = (h.dayIndexEnd - h.dayIndex) + 1;
-        return `${stayDateText(h.dayIndex)}入住 → ${stayDateText(h.dayIndexEnd + 1)}退房 · ${nights} 晚`;
-      };
-
       const showHotelModal = ref(false);
       const formHotelInfo = ref({ id: null, name: '', phone: '', address: '', location: '', documents: [], price: null, currency: 'JPY', payMethod: '' });
       const editHotelInfo = (h) => { formHotelInfo.value = { ...h, documents: h.documents ? [...h.documents] : [] }; showHotelModal.value = true; };
@@ -3742,7 +3732,7 @@
         galleryModal, openGallery, closeGallery, nextGalleryImage, prevGalleryImage, galleryTouchStart, galleryTouchEnd,
         resolveBlobUrl, blobUrlCache,
         terminalOptions, setTerminal, moveCaretEnd, depTerminalOpen, arrTerminalOpen, filteredDepTerminals, filteredArrTerminals, selectDepTerminal, selectArrTerminal, closeDepTerminalDropdown, closeArrTerminalDropdown, flightDateText, airlineAssets, flightPrice, flightsInfo, activeFlightInfo, formFlightDoc, showFlightModal, editFlightInfo, saveFlightInfo,
-        hotelsInfo, stayPeriodText, formHotelInfo, showHotelModal, editHotelInfo, saveHotelInfo,
+        hotelsInfo, formHotelInfo, showHotelModal, editHotelInfo, saveHotelInfo,
         carRentals, showCarModal: car.showModal, isEditCarMode: car.isEditMode, formCar: car.formObj, openAddCarModal: car.openAdd, editCar: car.edit, saveCar: car.save, deleteCar: car.del,
         dayTours, showDayTourModal: tour.showModal, isEditDayTourMode: tour.isEditMode, formDayTour: tour.formObj, openAddDayTourModal: tour.openAdd, editDayTour: tour.edit, saveDayTour: tour.save, deleteDayTour: tour.del,
         otherBookings, showOtherBookingModal: other.showModal, isEditOtherBookingMode: other.isEditMode, formOtherBooking: other.formObj, openAddOtherBookingModal: other.openAdd, editOtherBooking: other.edit, saveOtherBooking: other.save, deleteOtherBooking: other.del,
