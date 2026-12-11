@@ -420,7 +420,7 @@
                   <span class="itin-ico"><i v-if="t.payMethod" :class="payMethodIcon(t.payMethod)" :title="t.payMethod"></i></span>
                   <span v-if="t.price" class="min-w-0 text-ice-700 font-bold">{{ infoPrice(t.price, t.currency) }}</span>
                 </div>
-                <div v-if="t.note" class="info-row text-slate-500"><span class="itin-ico"><i class="fa-regular fa-lightbulb text-amber-500 text-base mt-0.5 flex-shrink-0"></i></span><span class="min-w-0 break-words">{{ t.note }}</span></div>
+                <div v-if="t.note" class="info-row text-slate-500"><span class="itin-ico"><i class="fa-regular fa-sticky-note"></i></span><span class="min-w-0 break-words">{{ t.note }}</span></div>
               </div>
               <div class="flex items-center gap-2 mt-2 flex-wrap">
                 <button @click="openMap(t.location || t.name)" class="text-ice-600 font-bold flex items-center gap-1">
@@ -461,7 +461,7 @@
                   <span class="itin-ico"><i v-if="b.payMethod" :class="payMethodIcon(b.payMethod)" :title="b.payMethod"></i></span>
                   <span v-if="b.price" class="min-w-0 text-ice-700 font-bold">{{ infoPrice(b.price, b.currency) }}</span>
                 </div>
-                <div v-if="b.note" class="info-row text-slate-500"><span class="itin-ico"><i class="fa-regular fa-lightbulb text-amber-500 text-base mt-0.5 flex-shrink-0"></i></span><span class="min-w-0 break-words">{{ b.note }}</span></div>
+                <div v-if="b.note" class="info-row text-slate-500"><span class="itin-ico"><i class="fa-regular fa-sticky-note"></i></span><span class="min-w-0 break-words">{{ b.note }}</span></div>
               </div>
               <div class="absolute top-3 right-3 flex flex-col items-center gap-1.5">
                 <button @click="editOtherBooking(b)" class="text-slate-400 hover:text-ice-600 p-1">
@@ -497,7 +497,7 @@
                   <span class="itin-ico"><i v-if="c.payMethod" :class="payMethodIcon(c.payMethod)" :title="c.payMethod"></i></span>
                   <span v-if="c.price" class="min-w-0 text-ice-700 font-bold">{{ infoPrice(c.price, c.currency) }}</span>
                 </div>
-                <div v-if="c.note" class="info-row text-slate-500"><span class="itin-ico"><i class="fa-regular fa-lightbulb text-amber-500 text-base mt-0.5 flex-shrink-0"></i></span><span class="min-w-0 break-words">{{ c.note }}</span></div>
+                <div v-if="c.note" class="info-row text-slate-500"><span class="itin-ico"><i class="fa-regular fa-sticky-note"></i></span><span class="min-w-0 break-words">{{ c.note }}</span></div>
               </div>
               <div class="flex items-center gap-2 mt-2 flex-wrap">
                 <button @click="openMap(c.location || c.name)" class="text-ice-600 font-bold flex items-center gap-1">
