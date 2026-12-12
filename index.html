@@ -466,7 +466,7 @@
                   <span v-if="b.price" class="min-w-0 text-ice-700 font-bold">{{ infoPrice(b.price, b.currency) }}</span>
                 </div>
               </div>
-              <div v-if="b.note" class="flex items-start gap-2.5 bg-amber-50 border border-amber-200/70 rounded-xl px-3 py-2.5 mt-2.5 text-[13px] leading-relaxed text-slate-700 whitespace-pre-line break-words"><i class="fa-regular fa-lightbulb text-amber-500 text-base mt-0.5 flex-shrink-0"></i><span class="min-w-0">{{ b.note }}</span></div>
+              <div v-if="b.note" class="flex items-start gap-2.5 bg-amber-50 border border-amber-200/70 rounded-xl px-3 py-2.5 mt-2.5 text-[13px] leading-relaxed text-slate-700 whitespace-pre-line break-words"><span class="note-ico text-amber-500"><i class="fa-regular fa-lightbulb"></i></span><span class="min-w-0">{{ b.note }}</span></div>
               <div class="absolute top-3 right-3 flex flex-col items-center gap-1.5">
                 <button @click="editOtherBooking(b)" class="text-slate-400 hover:text-ice-600 p-1">
                   <i class="fa-solid fa-pen text-xs"></i>
@@ -502,7 +502,7 @@
                   <span v-if="c.price" class="min-w-0 text-ice-700 font-bold">{{ infoPrice(c.price, c.currency) }}</span>
                 </div>
               </div>
-              <div v-if="c.note" class="flex items-start gap-2.5 bg-amber-50 border border-amber-200/70 rounded-xl px-3 py-2.5 mt-2.5 text-[13px] leading-relaxed text-slate-700 whitespace-pre-line break-words"><i class="fa-regular fa-lightbulb text-amber-500 text-base mt-0.5 flex-shrink-0"></i><span class="min-w-0">{{ c.note }}</span></div>
+              <div v-if="c.note" class="flex items-start gap-2.5 bg-amber-50 border border-amber-200/70 rounded-xl px-3 py-2.5 mt-2.5 text-[13px] leading-relaxed text-slate-700 whitespace-pre-line break-words"><span class="note-ico text-amber-500"><i class="fa-regular fa-lightbulb"></i></span><span class="min-w-0">{{ c.note }}</span></div>
               <div class="flex items-center gap-2 mt-2 flex-wrap">
                 <button @click="openMap(c.location || c.name)" class="text-ice-600 font-bold flex items-center gap-1">
                   <i class="fa-solid fa-location-arrow"></i> 導航至租車處
