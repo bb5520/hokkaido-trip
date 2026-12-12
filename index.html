@@ -2145,7 +2145,7 @@
           carRentals.value.forEach(car => (car.documents || []).forEach(doc => usedIds.add(doc.id)));
           dayTours.value.forEach(tour => (tour.documents || []).forEach(doc => usedIds.add(doc.id)));
           otherBookings.value.forEach(booking => (booking.documents || []).forEach(doc => usedIds.add(doc.id)));
-          ['china', 'eva', 'starlux'].forEach(a => ['logo', 'plane'].forEach(t => usedIds.add('airline/' + a + '-' + t + '.png')));
+          ['china', 'eva', 'starlux', 'tigerair'].forEach(a => ['logo', 'plane'].forEach(t => usedIds.add('airline/' + a + '-' + t + '.png')));
           try { JSON.parse(localStorage.getItem('trip_souvenirs') || '[]').forEach(x => { if (x.img) usedIds.add(x.img); if (x.rcpt) usedIds.add(x.rcpt); }); } catch (e) {}
 
           for (const key of keys) {
@@ -2727,7 +2727,8 @@
         const map = {
           BR: { logo: 'airline/eva-logo.png', plane: 'airline/eva-plane.png', bar: 'background:linear-gradient(90deg,#0f6b3a,#16a34a,#f97316)' },
           CI: china,
-          JX: { logo: 'airline/starlux-logo.png', plane: 'airline/starlux-plane.png', bar: 'background:linear-gradient(90deg,#7a4b2e,#c8923f,#ecd6a4)' }
+          JX: { logo: 'airline/starlux-logo.png', plane: 'airline/starlux-plane.png', bar: 'background:linear-gradient(90deg,#7a4b2e,#c8923f,#ecd6a4)' },
+          IT: { logo: 'airline/tigerair-logo.png', plane: 'airline/tigerair-plane.png', bar: 'background:linear-gradient(90deg,#f97316,#fb923c,#fbbf24)' }
         };
         return map[code] || null;
       };
