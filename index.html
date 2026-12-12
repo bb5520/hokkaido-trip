@@ -414,15 +414,15 @@
           <div class="space-y-3 text-xs">
             <div v-for="t in dayTours" :key="t.id" class="bg-slate-50 p-3 rounded-xl border border-slate-100 relative">
               <div class="font-bold text-slate-800 text-sm pr-8">{{ t.name }}</div>
-              <div v-if="t.bookingNo || t.time || t.note || t.price || t.payMethod" class="info-rows">
+              <div v-if="t.bookingNo || t.time || t.price || t.payMethod" class="info-rows">
                 <div v-if="t.bookingNo" class="info-row text-slate-500"><span class="itin-ico"><i class="fa-solid fa-hashtag"></i></span><span class="min-w-0 break-words">{{ t.bookingNo }}</span></div>
                 <div v-if="t.time" class="info-row text-slate-500"><span class="itin-ico"><i class="fa-regular fa-clock"></i></span><span class="min-w-0 break-words">{{ t.time }}</span></div>
                 <div v-if="t.price || t.payMethod" class="info-row">
                   <span class="itin-ico"><i v-if="t.payMethod" :class="payMethodIcon(t.payMethod)" :title="t.payMethod"></i></span>
                   <span v-if="t.price" class="min-w-0 text-ice-700 font-bold">{{ infoPrice(t.price, t.currency) }}</span>
                 </div>
-                <div v-if="t.note" class="info-row text-slate-500"><span class="itin-ico"><i class="fa-regular fa-sticky-note"></i></span><span class="min-w-0 break-words">{{ t.note }}</span></div>
               </div>
+              <div v-if="t.note" class="flex items-start gap-2.5 bg-amber-50 border border-amber-200/70 rounded-xl px-3 py-2.5 mt-2.5 text-[13px] leading-relaxed text-slate-700 whitespace-pre-line break-words"><i class="fa-regular fa-lightbulb text-amber-500 text-base mt-0.5 flex-shrink-0"></i><span class="min-w-0">{{ t.note }}</span></div>
               <div class="flex items-center gap-2 mt-2 flex-wrap">
                 <button @click="openMap(t.location || t.name)" class="text-ice-600 font-bold flex items-center gap-1">
                   <i class="fa-solid fa-location-arrow"></i> 導航至集合地點
@@ -455,15 +455,15 @@
           <div class="space-y-3 text-xs">
             <div v-for="b in otherBookings" :key="b.id" class="bg-slate-50 p-3 rounded-xl border border-slate-100 relative">
               <div class="font-bold text-slate-800 text-sm pr-8">{{ b.name }}</div>
-              <div v-if="b.bookingNo || b.time || b.note || b.price || b.payMethod" class="info-rows">
+              <div v-if="b.bookingNo || b.time || b.price || b.payMethod" class="info-rows">
                 <div v-if="b.bookingNo" class="info-row text-slate-500"><span class="itin-ico"><i class="fa-solid fa-hashtag"></i></span><span class="min-w-0 break-words">{{ b.bookingNo }}</span></div>
                 <div v-if="b.time" class="info-row text-slate-500"><span class="itin-ico"><i class="fa-regular fa-clock"></i></span><span class="min-w-0 break-words">{{ b.time }}</span></div>
                 <div v-if="b.price || b.payMethod" class="info-row">
                   <span class="itin-ico"><i v-if="b.payMethod" :class="payMethodIcon(b.payMethod)" :title="b.payMethod"></i></span>
                   <span v-if="b.price" class="min-w-0 text-ice-700 font-bold">{{ infoPrice(b.price, b.currency) }}</span>
                 </div>
-                <div v-if="b.note" class="info-row text-slate-500"><span class="itin-ico"><i class="fa-regular fa-sticky-note"></i></span><span class="min-w-0 break-words">{{ b.note }}</span></div>
               </div>
+              <div v-if="b.note" class="flex items-start gap-2.5 bg-amber-50 border border-amber-200/70 rounded-xl px-3 py-2.5 mt-2.5 text-[13px] leading-relaxed text-slate-700 whitespace-pre-line break-words"><i class="fa-regular fa-lightbulb text-amber-500 text-base mt-0.5 flex-shrink-0"></i><span class="min-w-0">{{ b.note }}</span></div>
               <div class="absolute top-3 right-3 flex flex-col items-center gap-1.5">
                 <button @click="editOtherBooking(b)" class="text-slate-400 hover:text-ice-600 p-1">
                   <i class="fa-solid fa-pen text-xs"></i>
@@ -491,15 +491,15 @@
           <div class="space-y-3 text-xs">
             <div v-for="c in carRentals" :key="c.id" class="bg-slate-50 p-3 rounded-xl border border-slate-100 relative">
               <div class="font-bold text-slate-800 text-sm pr-8">{{ c.name }}</div>
-              <div v-if="c.bookingNo || c.pickupTime || c.note || c.price || c.payMethod" class="info-rows">
+              <div v-if="c.bookingNo || c.pickupTime || c.price || c.payMethod" class="info-rows">
                 <div v-if="c.bookingNo" class="info-row text-slate-500"><span class="itin-ico"><i class="fa-solid fa-hashtag"></i></span><span class="min-w-0 break-words">{{ c.bookingNo }}</span></div>
                 <div v-if="c.pickupTime" class="info-row text-slate-500"><span class="itin-ico"><i class="fa-regular fa-clock"></i></span><span class="min-w-0 break-words">{{ c.pickupTime }}</span></div>
                 <div v-if="c.price || c.payMethod" class="info-row">
                   <span class="itin-ico"><i v-if="c.payMethod" :class="payMethodIcon(c.payMethod)" :title="c.payMethod"></i></span>
                   <span v-if="c.price" class="min-w-0 text-ice-700 font-bold">{{ infoPrice(c.price, c.currency) }}</span>
                 </div>
-                <div v-if="c.note" class="info-row text-slate-500"><span class="itin-ico"><i class="fa-regular fa-sticky-note"></i></span><span class="min-w-0 break-words">{{ c.note }}</span></div>
               </div>
+              <div v-if="c.note" class="flex items-start gap-2.5 bg-amber-50 border border-amber-200/70 rounded-xl px-3 py-2.5 mt-2.5 text-[13px] leading-relaxed text-slate-700 whitespace-pre-line break-words"><i class="fa-regular fa-lightbulb text-amber-500 text-base mt-0.5 flex-shrink-0"></i><span class="min-w-0">{{ c.note }}</span></div>
               <div class="flex items-center gap-2 mt-2 flex-wrap">
                 <button @click="openMap(c.location || c.name)" class="text-ice-600 font-bold flex items-center gap-1">
                   <i class="fa-solid fa-location-arrow"></i> 導航至租車處
