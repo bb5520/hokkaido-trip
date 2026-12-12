@@ -952,7 +952,7 @@
           <div v-if="formItinerary.category === '航班'" class="space-y-3 p-3 bg-slate-50 border rounded-xl">
             <div>
               <label class="block font-bold text-slate-600 mb-1">航班編號 <span class="text-red-500">*</span></label>
-              <input v-model="formItinerary.flightNo" @input="formItinerary.flightNo = $event.target.value.toUpperCase()" type="text" autocapitalize="characters" autocomplete="off" placeholder="例如：BR116" class="w-full bg-white border p-2 rounded-lg outline-none uppercase">
+              <input v-model="formItinerary.flightNo" type="text" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="例如：BR116" class="w-full bg-white border p-2 rounded-lg outline-none uppercase">
             </div>
             <div class="grid grid-cols-2 gap-2">
               <div>
