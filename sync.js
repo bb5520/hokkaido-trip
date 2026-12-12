@@ -22,7 +22,7 @@ chip=mk("button","position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);ri
 mn=mk("div","position:fixed;top:calc(env(safe-area-inset-top,0px) + 38px);right:8px;z-index:46;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:6px;display:none;flex-direction:column;gap:4px;box-shadow:0 4px 14px rgba(0,0,0,.15)"),
 b1=mk("button",MB,"立即同步"),b2=mk("button",MB+";color:#dc2626","登出");
 em.type="email";em.placeholder="Email";em.autocomplete="username";em.setAttribute("autocapitalize","off");pw.type="password";pw.placeholder="密碼";pw.autocomplete="current-password";
-bx.appendChild(mk("div","text-align:center;font-weight:700;font-size:18px;color:#1e293b","✈️ 北海道冰雪之旅"));[em,pw,msg,lb].forEach(function(e){bx.appendChild(e)});ov.appendChild(bx);[b1,b2].forEach(function(e){mn.appendChild(e)});
+bx.appendChild(mk("div","text-align:center;font-weight:700;font-size:18px;color:#1e293b","✈️ 導遊行不行"));[em,pw,msg,lb].forEach(function(e){bx.appendChild(e)});ov.appendChild(bx);[b1,b2].forEach(function(e){mn.appendChild(e)});
 [ov,chip,mn].forEach(function(e){document.documentElement.appendChild(e)});
 var hasTok=false,reloading=false,outFlag=lraw("sync_out")==="1";try{for(var ti=0;ti<localStorage.length;ti++){if(/^sb-.+-auth-token$/.test(localStorage.key(ti))){hasTok=true;break}}}catch(e){}
 var stl=document.createElement("style");stl.textContent="html.sv-lock body{visibility:hidden!important}";document.head.appendChild(stl);
