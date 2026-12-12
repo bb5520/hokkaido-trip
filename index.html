@@ -371,6 +371,7 @@
                 {{ dateList[h.dayIndex] ? dateList[h.dayIndex].date : '' }}<span v-if="h.dayIndexEnd > h.dayIndex"> ~ {{ dateList[h.dayIndexEnd] ? dateList[h.dayIndexEnd].date : '' }}</span>
                 (Day {{ h.dayIndex + 1 }}<span v-if="h.dayIndexEnd > h.dayIndex"> ~ Day {{ h.dayIndexEnd + 1 }}</span>)
                 <span v-if="h.dayIndexEnd > h.dayIndex"> · {{ h.dayIndexEnd - h.dayIndex }}晚</span>
+                <span v-else class="text-slate-400"> · 當日入住</span>
               </div>
               <div class="font-bold text-slate-800 text-sm pr-8">{{ h.name }}</div>
               <div v-if="h.phone || h.address || h.price || h.payMethod" class="info-rows">
@@ -2801,13 +2802,19 @@
        const groups = [];
        flat.forEach(h => {
          const last = groups[groups.length - 1];
-         if (last && last.name === h.name && h.dayIndex === last.endDay + 1) {
-           // 名稱相同且緊接在前一筆的隔一天 -> 合併進同一組
-           last.endDay = h.dayIndex;
+         if (last && last.name === h.name) {
+           // 連續又是同一間飯店 -> 視為同一段住宿
+           last.endDay = Math.max(last.endDay, h.dayIndex);
          } else {
-           // 開新的一組，primaryId 用「第一天」那筆行程的 id，補充資訊都存在這底下
+           // 開新的一組，primaryId 用「入住那天」的行程 id，補充資訊都存在這底下
            groups.push({ name: h.name, startDay: h.dayIndex, endDay: h.dayIndex, primaryId: h.id, location: h.location });
          }
+       });
+       // 退房日 = 下一間的入住日；最後一間 = 旅程最後一天
+       const lastDay = Math.max(0, Number(tripDays.value) - 1);
+       groups.forEach((g, i) => {
+         const next = groups[i + 1];
+         g.endDay = Math.max(g.startDay, next ? next.startDay : Math.max(lastDay, g.endDay));
        });
        return groups;
      });
