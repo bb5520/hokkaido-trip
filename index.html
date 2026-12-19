@@ -536,18 +536,18 @@
         </div>
 
         <!-- 待辦卡片 -->
-        <div v-for="t in filteredTodos" :key="t.id" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
-          <div class="flex items-start gap-3">
+        <div v-for="t in filteredTodos" :key="t.id" class="bg-white rounded-2xl p-3 shadow-sm border border-slate-100">
+          <div class="flex items-center gap-2.5">
             <button @click="t.done = !t.done" aria-label="已完成"
-              :class="['w-8 h-8 rounded-lg border-2 flex-shrink-0 flex items-center justify-center', t.done ? 'bg-ice-600 border-ice-600 text-white' : 'bg-white border-slate-300']">
-              <i v-if="t.done" class="fa-solid fa-check text-sm"></i>
+              :class="['w-6 h-6 rounded-md border-2 flex-shrink-0 flex items-center justify-center', t.done ? 'bg-ice-600 border-ice-600 text-white' : 'bg-white border-slate-300']">
+              <i v-if="t.done" class="fa-solid fa-check text-[11px]"></i>
             </button>
 
-            <h3 :class="['flex-1 min-w-0 font-bold text-sm break-words pt-1.5', t.done ? 'line-through text-slate-400' : 'text-slate-800']">{{ t.text }}</h3>
+            <h3 :class="['flex-1 min-w-0 font-bold text-sm leading-5 break-words', t.done ? 'line-through text-slate-400' : 'text-slate-800']">{{ t.text }}</h3>
 
-            <div class="flex items-center space-x-1 flex-shrink-0 pt-1.5">
-              <button @click="editTodo(t)" aria-label="編輯" class="p-1 text-slate-400 hover:text-ice-600"><i class="fa-solid fa-pen text-xs"></i></button>
-              <button @click="deleteTodo(t.id)" aria-label="刪除" class="p-1 text-red-400 hover:text-red-600"><i class="fa-solid fa-trash text-xs"></i></button>
+            <div class="flex items-center flex-shrink-0">
+              <button @click="editTodo(t)" aria-label="編輯" class="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-ice-600"><i class="fa-solid fa-pen text-xs"></i></button>
+              <button @click="deleteTodo(t.id)" aria-label="刪除" class="w-8 h-8 flex items-center justify-center text-red-400 hover:text-red-600"><i class="fa-solid fa-trash text-xs"></i></button>
             </div>
           </div>
 
