@@ -883,22 +883,6 @@
           </div>
           <input type="file" ref="fileInputRef" accept=".json" class="hidden" @change="importData">
         </div>
-
-        <!-- 帳號與雲端同步（按鈕由 sync.js 以 data-sync 接手） -->
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
-          <h2 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
-            <span class="sec-ico text-ice-600"><i class="fa-solid fa-cloud"></i></span><span>帳號與雲端同步</span>
-          </h2>
-          <div class="grid grid-cols-2 gap-3">
-            <button data-sync="now" class="flex items-center justify-center gap-1.5 bg-ice-50 text-ice-700 font-bold py-2.5 rounded-xl text-sm border border-ice-100 active:scale-95 transition">
-              <span class="btn-ico"><i class="fa-solid fa-rotate"></i></span><span>立即同步</span>
-            </button>
-            <button data-sync="logout" class="flex items-center justify-center gap-1.5 bg-red-50 text-red-600 font-bold py-2.5 rounded-xl text-sm border border-red-100 active:scale-95 transition">
-              <span class="btn-ico"><i class="fa-solid fa-right-from-bracket"></i></span><span>登出</span>
-            </button>
-          </div>
-        </div>
-
       </section>
 
     </main>
